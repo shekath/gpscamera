@@ -25,21 +25,23 @@
     background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
     background-size: 90px 90px; mask-image: linear-gradient(180deg, #000 0%, transparent 45%);
   }
-  .copy { position: absolute; left: 90px; right: 90px; top: 96px; }
+  .copy { position: absolute; left: 90px; right: 90px; top: 64px; }
+  .appbrand { display: flex; align-items: center; gap: 18px; margin-bottom: 30px; font: 800 34px "Plus Jakarta Sans", sans-serif; letter-spacing: -.01em; }
+  .appbrand img { width: 72px; height: 72px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
   .kicker {
     display: inline-flex; align-items: center; gap: 14px; font: 700 28px "Plus Jakarta Sans", sans-serif;
     letter-spacing: .14em; text-transform: uppercase; color: var(--amber);
   }
   .kicker i { width: 14px; height: 14px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 6px rgba(255,193,7,.2); }
   h1 {
-    margin-top: 22px; font: 800 84px/1.06 "Plus Jakarta Sans", sans-serif; letter-spacing: -.025em; color: #fff;
+    margin-top: 16px; font: 800 84px/1.06 "Plus Jakarta Sans", sans-serif; letter-spacing: -.025em; color: #fff;
   }
   h1 em { font-style: normal; color: var(--amber); }
   .sub { margin-top: 22px; font: 500 34px/1.35 "Plus Jakarta Sans", sans-serif; color: #C9D1D9; max-width: 860px; }
 
   /* ---------- phone ---------- */
   .phone {
-    position: absolute; left: 50%; top: 486px; width: 720px; height: 1480px; transform: translateX(-50%) scale(.9); transform-origin: top center;
+    position: absolute; left: 50%; top: 566px; width: 720px; height: 1480px; transform: translateX(-50%) scale(.85); transform-origin: top center;
     border-radius: 78px; background: #050607; padding: 18px;
     box-shadow: 0 0 0 3px #2B3036, 0 0 0 9px #0A0C0E, 0 60px 120px rgba(0,0,0,.65), 0 0 160px rgba(255,193,7,.08);
   }
@@ -113,7 +115,7 @@
   .feature { position: relative; width: 1024px; height: 500px; overflow: hidden;
     background: radial-gradient(520px 380px at 80% 30%, rgba(255,193,7,.28), transparent 65%), linear-gradient(120deg, #171B21, #0D1014); }
   .feature .brand { position: absolute; left: 64px; top: 92px; width: 520px; }
-  .feature .brand img { width: 112px; height: 112px; border-radius: 26px; }
+  .feature .brand img { width: 120px; height: 120px; }
   .feature .brand h2 { margin-top: 26px; font: 800 58px/1.05 "Plus Jakarta Sans"; letter-spacing: -.02em; }
   .feature .brand p { margin-top: 16px; font: 500 26px/1.35 "Plus Jakarta Sans"; color: #C9D1D9; }
   .feature .brand p b { color: var(--amber); font-weight: 700; }
@@ -190,7 +192,7 @@ function shutterSvg(mode, recording) {
 
 function poster(kicker, title, sub, screenHtml) {
   return `<div class="poster"><div class="grid"></div>
-    <div class="copy"><div class="kicker"><i></i>${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div>
+    <div class="copy"><div class="appbrand"><img src="logo.png">GPS Stamp Camera</div><div class="kicker"><i></i>${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div>
     <div class="phone"><div class="screen"><div class="camera-hole"></div>${screenHtml}</div></div></div>`;
 }
 function cameraScreen({ mode = "PHOTO", template = "Classic", status = "\u{1F4CD} GPS ±4 m", recording = false, rec = "", thumb = "construction", extra = "" }) {
@@ -288,7 +290,7 @@ const SCREENS = {
     }
   },
   async feature(root) {
-    root.innerHTML = `<div class="feature"><div class="brand"><img src="../graphics/icon-512.png">
+    root.innerHTML = `<div class="feature"><div class="brand"><img src="logo.png">
         <h2>GPS Stamp Camera</h2><p>Map, address, coordinates &amp; time on every <b>photo</b> and <b>video</b>. No login.</p></div>
         <div class="shot"><canvas id="fc"></canvas></div></div>`;
     await stampCanvas(document.getElementById("fc"), 400, 400, "construction", DATA.hyd, { template: 0, watermark: false }, 11, 0.4);
@@ -298,6 +300,9 @@ const SCREENS = {
 window.render = async function (name) {
   const root = document.getElementById("root");
   await document.fonts.ready;
+  setStampLogo(await loadImg("logo.png"));
+  await Promise.all(["400 20px Roboto", "700 20px Roboto", "italic 400 20px Roboto", "400 20px 'Roboto Mono'", "700 20px 'Roboto Mono'",
+    "500 20px 'Plus Jakarta Sans'", "700 20px 'Plus Jakarta Sans'", "800 20px 'Plus Jakarta Sans'"].map((f) => document.fonts.load(f, "AaBb°±")));
   await SCREENS[name](root);
   await document.fonts.ready;
   return true;

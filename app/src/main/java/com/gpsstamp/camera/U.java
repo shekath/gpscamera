@@ -65,6 +65,12 @@ final class U {
         }
     }
 
+    /** Loads the logo used in the stamp's app tag. */
+    static void initBrand(Context c) {
+        if (StampRenderer.logo == null)
+            StampRenderer.logo = android.graphics.BitmapFactory.decodeResource(c.getResources(), R.drawable.brand_logo);
+    }
+
     static TextView chip(Context c, String text) {
         TextView t = new TextView(c);
         t.setText(text);

@@ -108,6 +108,7 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        U.initBrand(this);
         prefs = new Prefs(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         U.edgeToEdge(this);

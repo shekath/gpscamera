@@ -4,4 +4,5 @@
     <color name="bar_dark">#111417</color>
     <color name="primary">#1B1F24</color>
     <color name="accent">#FFC107</color>
+    <color name="icon_bg">#101113</color>
 </resources>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-86 -25 1197 1197" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bgMatte" cx="50%" cy="48%" r="68%">
+      <stop offset="0%" stop-color="#141517"/>
+      <stop offset="100%" stop-color="#0B0C0E"/>
+    </radialGradient>
+
+    <linearGradient id="pinLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE20A"/>
+      <stop offset="55%" stop-color="#FFD000"/>
+      <stop offset="100%" stop-color="#FFC000"/>
+    </linearGradient>
+    <linearGradient id="pinRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFC800"/>
+      <stop offset="55%" stop-color="#F5A300"/>
+      <stop offset="100%" stop-color="#E58900"/>
+    </linearGradient>
+
+    <linearGradient id="ringGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD60A"/>
+      <stop offset="50%" stop-color="#F5B301"/>
+      <stop offset="100%" stop-color="#D98A00"/>
+    </linearGradient>
+
+    <linearGradient id="goldBladeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="55%" stop-color="#D98A04"/>
+      <stop offset="100%" stop-color="#854D0E"/>
+    </linearGradient>
+    <linearGradient id="goldBladeBottom" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#854D0E"/>
+      <stop offset="45%" stop-color="#D98A04"/>
+      <stop offset="100%" stop-color="#FACC15"/>
+    </linearGradient>
+
+    <linearGradient id="darkBlade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A4A4F"/>
+      <stop offset="50%" stop-color="#2A2A2E"/>
+      <stop offset="100%" stop-color="#18181B"/>
+    </linearGradient>
+
+    <radialGradient id="lensGlass" cx="43%" cy="41%" r="58%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.88"/>
+      <stop offset="22%" stop-color="#D97706" stop-opacity="0.52"/>
+      <stop offset="48%" stop-color="#292218" stop-opacity="0.95"/>
+      <stop offset="78%" stop-color="#121214"/>
+      <stop offset="100%" stop-color="#08080A"/>
+    </radialGradient>
+
+    <linearGradient id="lensBarrel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#71717A"/>
+      <stop offset="50%" stop-color="#3F3F46"/>
+      <stop offset="100%" stop-color="#52525B"/>
+    </linearGradient>
+
+    <clipPath id="pinClip">
+      <path d="M 512 224
+               C 356 224 230 350 230 506
+               C 230 676 456 868 512 922
+               C 568 868 794 676 794 506
+               C 794 350 668 224 512 224 Z"/>
+    </clipPath>
+
+    <clipPath id="apertureClip">
+      <circle cx="512" cy="512" r="188"/>
+    </clipPath>
+  </defs>
+
+  
+
+  <g clip-path="url(#pinClip)">
+    <rect x="230" y="224" width="282" height="700" fill="url(#pinLeft)"/>
+    <rect x="512" y="224" width="282" height="700" fill="url(#pinRight)"/>
+  </g>
+
+  <circle cx="512" cy="512" r="242" fill="#0B0B0D"/>
+  <circle cx="512" cy="512" r="208.5" fill="none" stroke="url(#ringGold)" stroke-width="13"/>
+  <circle cx="512" cy="512" r="192" fill="#09090B"/>
+
+  <g clip-path="url(#apertureClip)">
+    <path d="M 593.17 448.59 Q 642.18 462.71 697.18 538.03 A 187.0 187.0 0 0 1 638.34 649.87 Q 643.80 556.77 614.96 514.70 A 103.0 103.0 0 0 0 593.17 448.59 Z" fill="url(#darkBlade)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 593.17 448.59 Q 642.18 462.71 697.18 538.03" fill="none" stroke="#9CA3AF" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 614.23 524.55 Q 638.91 569.20 624.54 661.34 A 187.0 187.0 0 0 1 503.84 698.82 Q 573.54 636.86 582.90 586.71 A 103.0 103.0 0 0 0 614.23 524.55 Z" fill="url(#goldBladeBottom)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 614.23 524.55 Q 638.91 569.20 624.54 661.34" fill="none" stroke="#FDE047" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 575.41 593.17 Q 561.29 642.18 485.97 697.18 A 187.0 187.0 0 0 1 374.13 638.34 Q 467.23 643.80 509.30 614.96 A 103.0 103.0 0 0 0 575.41 593.17 Z" fill="url(#darkBlade)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 575.41 593.17 Q 561.29 642.18 485.97 697.18" fill="none" stroke="#9CA3AF" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 499.45 614.23 Q 454.80 638.91 362.66 624.54 A 187.0 187.0 0 0 1 325.18 503.84 Q 387.14 573.54 437.29 582.90 A 103.0 103.0 0 0 0 499.45 614.23 Z" fill="url(#darkBlade)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 499.45 614.23 Q 454.80 638.91 362.66 624.54" fill="none" stroke="#9CA3AF" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 430.83 575.41 Q 381.82 561.29 326.82 485.97 A 187.0 187.0 0 0 1 385.66 374.13 Q 380.20 467.23 409.04 509.30 A 103.0 103.0 0 0 0 430.83 575.41 Z" fill="url(#darkBlade)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 430.83 575.41 Q 381.82 561.29 326.82 485.97" fill="none" stroke="#9CA3AF" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 409.77 499.45 Q 385.09 454.80 399.46 362.66 A 187.0 187.0 0 0 1 520.16 325.18 Q 450.46 387.14 441.10 437.29 A 103.0 103.0 0 0 0 409.77 499.45 Z" fill="url(#goldBladeTop)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 409.77 499.45 Q 385.09 454.80 399.46 362.66" fill="none" stroke="#FDE047" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 448.59 430.83 Q 462.71 381.82 538.03 326.82 A 187.0 187.0 0 0 1 649.87 385.66 Q 556.77 380.20 514.70 409.04 A 103.0 103.0 0 0 0 448.59 430.83 Z" fill="url(#darkBlade)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 448.59 430.83 Q 462.71 381.82 538.03 326.82" fill="none" stroke="#9CA3AF" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+    <path d="M 524.55 409.77 Q 569.20 385.09 661.34 399.46 A 187.0 187.0 0 0 1 698.82 520.16 Q 636.86 450.46 586.71 441.10 A 103.0 103.0 0 0 0 524.55 409.77 Z" fill="url(#darkBlade)" stroke="#09090B" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M 524.55 409.77 Q 569.20 385.09 661.34 399.46" fill="none" stroke="#9CA3AF" stroke-opacity="0.32" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <circle cx="512" cy="512" r="102" fill="#09090B"/>
+  <circle cx="512" cy="512" r="96" fill="none" stroke="url(#lensBarrel)" stroke-width="6"/>
+  <circle cx="512" cy="512" r="88" fill="url(#lensGlass)"/>
+
+  <circle cx="512" cy="512" r="74" fill="none" stroke="#A16207" stroke-width="1.5" stroke-opacity="0.38"/>
+  <circle cx="512" cy="512" r="58" fill="none" stroke="#D97706" stroke-width="1.5" stroke-opacity="0.32"/>
+  <circle cx="512" cy="512" r="42" fill="none" stroke="#78716C" stroke-width="1.5" stroke-opacity="0.35"/>
+  <circle cx="512" cy="512" r="28" fill="#0D0D0F" stroke="#52525B" stroke-width="1.5"/>
+  <circle cx="512" cy="512" r="14" fill="#050507"/>
+
+  <path d="M 436 474 A 78 78 0 0 1 498 414 L 504 434 A 56 56 0 0 0 456 480 Z" fill="#FFFFFF" fill-opacity="0.32"/>
+  <path d="M 442 488 A 72 72 0 0 1 452 466 L 470 474 A 52 52 0 0 0 462 492 Z" fill="#FFFFFF" fill-opacity="0.24"/>
+  <line x1="454" y1="444" x2="480" y2="466" stroke="#1C1917" stroke-width="4.5" stroke-opacity="0.65"/>
+
+  <circle cx="497" cy="474" r="4.5" fill="#FFFFFF" fill-opacity="0.95"/>
+  <circle cx="514" cy="492" r="7" fill="#FDE68A" fill-opacity="0.3"/>
+  <circle cx="560" cy="542" r="10" fill="#F59E0B" fill-opacity="0.22"/>
+</svg>

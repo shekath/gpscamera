@@ -38,7 +38,28 @@ public final class StampRenderer {
             "Monospaced data log with every reading"
     };
 
-    private static final String BRAND = "📍 GPS Stamp Camera";
+    private static final String BRAND = "GPS Stamp Camera";
+    /** App logo drawn in front of the app tag; set once from resources (see U.initBrand). */
+    public static volatile Bitmap logo;
+
+    private static float brandWidth(Paint p) {
+        float s = p.getTextSize();
+        return (logo != null ? s * 1.35f + s * 0.35f : 0) + p.measureText(BRAND);
+    }
+
+    /** Draws logo + "GPS Stamp Camera" starting at x, text baseline at baseline. */
+    private static void drawBrand(Canvas c, Paint p, float x, float baseline) {
+        Paint.Align old = p.getTextAlign();
+        p.setTextAlign(Paint.Align.LEFT);
+        float ts = p.getTextSize();
+        if (logo != null && !logo.isRecycled()) {
+            float sz = ts * 1.35f, cy = baseline - ts * 0.36f;
+            c.drawBitmap(logo, null, new RectF(x, cy - sz / 2f, x + sz, cy + sz / 2f), new Paint(Paint.FILTER_BITMAP_FLAG));
+            x += sz + ts * 0.35f;
+        }
+        c.drawText(BRAND, x, baseline, p);
+        p.setTextAlign(old);
+    }
 
     /** Drawing context for one render pass. */
     private static final class R {
@@ -255,8 +276,7 @@ public final class StampRenderer {
         }
         if (r.p.showWatermark()) {
             Paint wm = text(2.2f * u, 0x99FFFFFF, false);
-            wm.setTextAlign(Paint.Align.RIGHT);
-            r.c.drawText(BRAND, r.w - pd, y0 + total - pd * 0.5f, wm);
+            drawBrand(r.c, wm, r.w - pd - brandWidth(wm), y0 + total - pd * 0.5f);
         }
     }
 
@@ -317,7 +337,7 @@ public final class StampRenderer {
             Paint wm = text(2.2f * u, 0xCCFFFFFF, false);
             shadow(wm, u);
             float wy = r.top ? y0 + h + 4f * u : y0 - 1.5f * u;
-            r.c.drawText(BRAND, 2.5f * u, wy, wm);
+            drawBrand(r.c, wm, 2.5f * u, wy);
         }
     }
 
@@ -359,7 +379,7 @@ public final class StampRenderer {
             Paint wm = text(2.1f * u, 0xCCFFFFFF, false);
             shadow(wm, u);
             float wy = r.top ? card.bottom + 3f * u : card.top - 1.2f * u;
-            r.c.drawText(BRAND, m + 1.5f * u, wy, wm);
+            drawBrand(r.c, wm, m + 1.5f * u, wy);
         }
     }
 
@@ -534,12 +554,12 @@ public final class StampRenderer {
     private static void brandTag(R r, RectF card) {
         float u = r.u;
         Paint p = text(2.2f * u, Color.WHITE, true);
-        float tw = p.measureText(BRAND) + 2.4f * u;
+        float tw = brandWidth(p) + 2.4f * u;
         float th = 3.6f * u;
         float y = card.top - th - 0.4f * u;
         RectF tag = new RectF(card.right - tw, y, card.right, y + th);
         fillRound(r.c, tag, 0.8f * u, r.bg);
-        drawCentered(r.c, BRAND, tag, p);
+        drawBrand(r.c, p, tag.left + 1.2f * u, tag.centerY() - (p.ascent() + p.descent()) / 2f);
     }
 
     private static void drawMap(R r, RectF dst, float radius, boolean circle) {
@@ -646,7 +666,8 @@ public final class StampRenderer {
         for (int i = 0; i < lines.size(); i++) {
             Line l = lines.get(i);
             if (i > 0) yy += gap;
-            c.drawText(l.text, x, yy - l.paint.ascent(), l.paint);
+            if (l.text == BRAND) drawBrand(c, l.paint, x, yy - l.paint.ascent());
+            else c.drawText(l.text, x, yy - l.paint.ascent(), l.paint);
             yy += lineH(l.paint);
         }
     }

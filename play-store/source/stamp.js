@@ -1,7 +1,15 @@
 // Browser-canvas port of app/src/main/java/com/gpsstamp/camera/StampRenderer.java.
 // Used only to draw the store screenshots so the stamps match what the app produces.
 (function () {
-  const BRAND = "\u{1F4CD} GPS Stamp Camera";
+  const BRAND = "GPS Stamp Camera";
+  let LOGO = null;
+  window.setStampLogo = (img) => { LOGO = img; };
+  function brandWidth(ctx, p) { return (LOGO ? p.size * 1.7 : 0) + measure(ctx, p, BRAND); }
+  function drawBrand(ctx, p, x, baseline) {
+    const q = Object.assign({}, p, { align: "left" });
+    if (LOGO) { const sz = p.size * 1.35, cy = baseline - p.size * 0.36; ctx.drawImage(LOGO, x, cy - sz / 2, sz, sz); x += sz + p.size * 0.35; }
+    text(ctx, q, BRAND, x, baseline);
+  }
   const ACCENTS = ["#FFC107", "#4CAF50", "#2196F3", "#F44336", "#FFFFFF", "#AB47BC", "#FF7043", "#26C6DA"];
 
   function rgba(hex, a) {
@@ -57,7 +65,7 @@
   function linesHeight(lines, gap) { return lines.reduce((h, l, i) => h + lineH(l.p) + (i ? gap : 0), 0); }
   function drawLines(ctx, lines, x, y, gap) {
     let yy = y;
-    lines.forEach((l, i) => { if (i) yy += gap; text(ctx, l.p, l.t, x, yy + ascent(l.p)); yy += lineH(l.p); });
+    lines.forEach((l, i) => { if (i) yy += gap; if (l.t === BRAND) drawBrand(ctx, l.p, x, yy + ascent(l.p)); else text(ctx, l.p, l.t, x, yy + ascent(l.p)); yy += lineH(l.p); });
   }
   function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
   function fillRound(ctx, x, y, w, h, r, color) { roundRect(ctx, x, y, w, h, r); ctx.fillStyle = color; ctx.fill(); }
@@ -131,9 +139,9 @@
 
   function brandTag(r, cx, cy, cw) {
     const u = r.u, p = paint(2.2 * u, "#fff", true);
-    const tw = measure(r.c, p, BRAND) + 2.4 * u, th = 3.6 * u, y = cy - th - 0.4 * u;
+    const tw = brandWidth(r.c, p) + 2.4 * u, th = 3.6 * u, y = cy - th - 0.4 * u;
     fillRound(r.c, cx + cw - tw, y, tw, th, 0.8 * u, r.bg);
-    centered(r.c, BRAND, cx + cw - tw, y, tw, th, p);
+    drawBrand(r.c, p, cx + cw - tw + 1.2 * u, y + th / 2 + p.size * 0.35);
   }
 
   // ---- templates
@@ -215,7 +223,7 @@
       let vy = yy + ascent(val);
       w.forEach((s) => { text(c, val, s, kx + keyW, vy); vy += lineH(val) + gap; });
     });
-    if (r.p.watermark) { const wm = paint(2.2 * u, "rgba(255,255,255,.6)", false); wm.align = "right"; text(c, wm, BRAND, r.w - pd, y0 + total - pd * 0.5); }
+    if (r.p.watermark) { const wm = paint(2.2 * u, "rgba(255,255,255,.6)", false); drawBrand(c, wm, r.w - pd - brandWidth(c, wm), y0 + total - pd * 0.5); }
   }
 
   function coordinates(r) {
@@ -234,7 +242,7 @@
     c.fillStyle = r.accent; c.fillRect(0, y0, r.w, 0.7 * u);
     drawLines(c, lines, r.w / 2, y0 + pd, 0.5 * u);
     if (r.p.map) { const s = 16 * u; drawMap(r, r.w - s - 2.5 * u, y0 - s - 2 * u, s, s, s / 2, true); }
-    if (r.p.watermark) { const wm = paint(2.2 * u, "rgba(255,255,255,.8)", false); wm.shadow = u; text(c, wm, BRAND, 2.5 * u, y0 - 1.5 * u); }
+    if (r.p.watermark) { const wm = paint(2.2 * u, "rgba(255,255,255,.8)", false); wm.shadow = u; drawBrand(c, wm, 2.5 * u, y0 - 1.5 * u); }
   }
 
   function badge(r) {
@@ -252,7 +260,7 @@
     strokeRound(c, m, y0, w, h, h / 2, r.accent, 0.45 * u);
     if (mapD) drawMap(r, m + pd, y0 + pd + (inner - mapD) / 2, mapD, mapD, mapD / 2, true);
     drawLines(c, lines, m + pd + (mapD ? mapD + pd * 1.3 : pd), y0 + pd + (inner - textH) / 2, 0.3 * u);
-    if (r.p.watermark) { const wm = paint(2.1 * u, "rgba(255,255,255,.8)", false); wm.shadow = u; text(c, wm, BRAND, m + 1.5 * u, y0 - 1.2 * u); }
+    if (r.p.watermark) { const wm = paint(2.1 * u, "rgba(255,255,255,.8)", false); wm.shadow = u; drawBrand(c, wm, m + 1.5 * u, y0 - 1.2 * u); }
   }
 
   function ribbon(r) {

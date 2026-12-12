@@ -21,6 +21,7 @@ public class TemplatesActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        U.initBrand(this);
         prefs = new Prefs(this);
         ScrollView sv = new ScrollView(this);
         list = new LinearLayout(this);
