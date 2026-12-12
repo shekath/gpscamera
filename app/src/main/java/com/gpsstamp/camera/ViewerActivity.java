@@ -25,6 +25,7 @@ public class ViewerActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         uri = getIntent().getData();
+        U.edgeToEdge(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
         image = new ImageView(this);
@@ -58,6 +59,7 @@ public class ViewerActivity extends Activity {
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
         root.addView(bar, barLp);
         setContentView(root);
+        U.padForSystemBars(root, true);
 
         if (video) return;
         final Handler ui = new Handler(Looper.getMainLooper());

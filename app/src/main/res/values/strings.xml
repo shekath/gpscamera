@@ -5,4 +5,5 @@
     <string name="title_settings">Settings</string>
     <string name="title_gallery">My Photos</string>
     <string name="title_photo">Photo</string>
+    <string name="privacy_url" translatable="false">https://shekath.github.io/gpscamera/privacy-policy.html</string>
 </resources>

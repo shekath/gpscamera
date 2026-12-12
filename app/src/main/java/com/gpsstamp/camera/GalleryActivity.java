@@ -61,6 +61,7 @@ public class GalleryActivity extends Activity {
         empty.setTextSize(16);
         root.addView(empty, new android.widget.FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        U.padForSystemBars(root, false);
         grid.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override public void onItemClick(AdapterView<?> p, View v, int pos, long id) {
                 startActivity(new Intent(GalleryActivity.this, ViewerActivity.class).setData(photos.get(pos)));

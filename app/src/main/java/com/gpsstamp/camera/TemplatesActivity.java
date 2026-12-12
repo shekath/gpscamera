@@ -29,6 +29,7 @@ public class TemplatesActivity extends Activity {
         list.setPadding(pad, pad, pad, pad);
         sv.addView(list);
         setContentView(sv);
+        U.padForSystemBars(sv, false);
         build();
     }
 

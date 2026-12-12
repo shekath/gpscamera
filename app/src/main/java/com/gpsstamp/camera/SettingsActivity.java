@@ -43,6 +43,7 @@ public class SettingsActivity extends Activity {
         sv.addView(list);
         outer.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(outer);
+        U.padForSystemBars(outer, false);
         build();
     }
 
@@ -100,6 +101,11 @@ public class SettingsActivity extends Activity {
         toggle("Record sound", Prefs.RECORD_AUDIO, true);
 
         section("About");
+        action("Privacy policy", new Getter() {
+            @Override public String get() { return "How the app handles location, camera and microphone"; }
+        }, new Runnable() {
+            @Override public void run() { U.openUrl(SettingsActivity.this, getString(R.string.privacy_url)); }
+        });
         TextView about = new TextView(this);
         about.setText("GPS Stamp Camera works without any account or login. Photos are saved to Pictures/"
                 + PhotoSaver.FOLDER + " with GPS EXIF tags, videos to Movies/" + PhotoSaver.FOLDER + " with the stamp burned in.\n\nMap data © OpenStreetMap contributors, OpenTopoMap, Esri. "

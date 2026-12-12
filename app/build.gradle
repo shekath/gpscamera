@@ -4,22 +4,35 @@ plugins {
 
 android {
     namespace 'com.gpsstamp.camera'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.gpsstamp.camera'
         minSdk 23
-        targetSdk 34
-        versionCode 2
-        versionName '1.1.0'
+        targetSdk 36
+        versionCode 3
+        versionName '1.2.0'
+    }
+
+    signingConfigs {
+        upload {
+            // Google Play upload key, supplied through environment variables (never commit the keystore).
+            def ks = System.getenv('UPLOAD_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('UPLOAD_KS_PASS')
+                keyAlias System.getenv('UPLOAD_ALIAS') ?: 'upload'
+                keyPassword System.getenv('UPLOAD_KS_PASS')
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            // Signed with the debug key so CI produces an installable APK without secrets.
-            // Replace with your own signingConfig before publishing to a store.
-            signingConfig signingConfigs.debug
+            // Uses the upload key when UPLOAD_KEYSTORE is set, otherwise the debug key
+            // (installable for testing, but NOT accepted by Google Play).
+            signingConfig System.getenv('UPLOAD_KEYSTORE') ? signingConfigs.upload : signingConfigs.debug
         }
     }
 

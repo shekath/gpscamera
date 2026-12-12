@@ -110,6 +110,7 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         super.onCreate(b);
         prefs = new Prefs(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        U.edgeToEdge(this);
         buildUi();
         tracker = new LocationTracker(this, this);
         orientationListener = new OrientationEventListener(this) {
@@ -118,7 +119,36 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
                 deviceOrientation = ((o + 45) / 90 * 90) % 360;
             }
         };
-        requestMissingPermissions();
+        if (prefs.getBool(KEY_DISCLOSURE, false)) requestMissingPermissions();
+        else showDisclosure();
+    }
+
+    private static final String KEY_DISCLOSURE = "disclosure_accepted_v1";
+
+    /** Prominent disclosure shown before any runtime permission request (Google Play User Data policy). */
+    private void showDisclosure() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("How GPS Stamp Camera uses your data")
+                .setMessage("• Camera: to take the photos and videos you stamp.\n\n"
+                        + "• Location (while the app is open): to print your coordinates, address and map on your photos. "
+                        + "Your coordinates are sent to the map tile and weather services to download the map and weather "
+                        + "for that spot, and to your phone's address lookup service. They are not stored by us.\n\n"
+                        + "• Microphone: only to record sound in Video mode.\n\n"
+                        + "Photos and videos stay on your phone unless you share them. No account or login is needed.")
+                .setCancelable(false)
+                .setPositiveButton("Continue", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        prefs.put(KEY_DISCLOSURE, true);
+                        requestMissingPermissions();
+                    }
+                })
+                .setNeutralButton("Privacy policy", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        U.openUrl(CameraActivity.this, getString(R.string.privacy_url));
+                        showDisclosure();
+                    }
+                })
+                .show();
     }
 
     // ---------------------------------------------------------------- layout
@@ -127,18 +157,31 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         int sw = getResources().getDisplayMetrics().widthPixels;
         int sh = getResources().getDisplayMetrics().heightPixels;
         int topH = U.dp(this, 56);
-        int minBottom = U.dp(this, 196);
-        int pw = sw, ph = sw * 4 / 3;
-        if (topH + ph + minBottom > sh) {
-            ph = Math.max(U.dp(this, 200), sh - topH - minBottom);
-            pw = ph * 3 / 4;
-        }
+        int[] size = previewSize(sw, sh);
+        int pw = size[0], ph = size[1];
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
+        final LinearLayout colF = col;
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets in) {
+                int t = Math.max(in.getSystemWindowInsetTop(), U.cutoutTop(in));
+                int b = in.getSystemWindowInsetBottom();
+                colF.setPadding(in.getSystemWindowInsetLeft(), t, in.getSystemWindowInsetRight(), b);
+                int[] s = previewSize(v.getWidth() > 0 ? v.getWidth() : getResources().getDisplayMetrics().widthPixels,
+                        (v.getHeight() > 0 ? v.getHeight() : getResources().getDisplayMetrics().heightPixels) - t - b);
+                ViewGroup.LayoutParams lp = previewHolder.getLayoutParams();
+                if (lp != null && (lp.width != s[0] || lp.height != s[1])) {
+                    lp.width = s[0];
+                    lp.height = s[1];
+                    previewHolder.setLayoutParams(lp);
+                }
+                return in;
+            }
+        });
 
         // Top bar
         LinearLayout top = new LinearLayout(this);
@@ -275,6 +318,18 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
             }
         });
         refreshButtons();
+    }
+
+    /** Largest 3:4 preview that leaves room for the top bar and the bottom controls. */
+    private int[] previewSize(int availW, int availH) {
+        int topH = U.dp(this, 56);
+        int minBottom = U.dp(this, 196);
+        int pw = availW, ph = availW * 4 / 3;
+        if (topH + ph + minBottom > availH) {
+            ph = Math.max(U.dp(this, 200), availH - topH - minBottom);
+            pw = ph * 3 / 4;
+        }
+        return new int[]{pw, ph};
     }
 
     private IconView icon(int type, LinearLayout parent) {
@@ -492,7 +547,9 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         if (has(Manifest.permission.CAMERA)) openCamera();
     }
 
-    @Override public void surfaceChanged(SurfaceHolder h, int f, int w, int hh) {}
+    @Override public void surfaceChanged(SurfaceHolder h, int f, int w, int hh) {
+        if (pipeline != null) pipeline.setDisplaySize(w, hh);
+    }
 
     @Override public void surfaceDestroyed(SurfaceHolder h) {
         surfaceReady = false;
