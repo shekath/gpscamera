@@ -183,9 +183,6 @@ public final class StampRenderer {
         Paint val = text(2.8f * u, Color.WHITE, false);
 
         float mapS = r.map != null ? 27f * u : 0;
-        float keyW = 15f * u;
-        float valW = r.w - 2 * pd - keyW - (mapS > 0 ? mapS + pd : 0);
-
         List<String[]> rows = new ArrayList<>();
         rows.add(new String[]{"Location", r.d.place.length() > 0 ? r.d.place : "Locating…"});
         if (r.p.showAddress() && r.d.address.length() > 0) rows.add(new String[]{"Address", r.d.address});
@@ -200,6 +197,12 @@ public final class StampRenderer {
         if (r.p.showCompass() && !Float.isNaN(r.d.heading)) rows.add(new String[]{"Heading", Formats.heading(r.d.heading)});
         if (r.p.showWeather() && r.d.hasWeather()) rows.add(new String[]{"Weather", weatherLine(r)});
         if (r.p.showNote() && r.p.note().length() > 0) rows.add(new String[]{"Note", r.p.note()});
+
+        // Key column is as wide as the longest label, so "COORDINATES" never runs into its value.
+        float keyW = 0;
+        for (String[] row : rows) keyW = Math.max(keyW, key.measureText(row[0].toUpperCase(Locale.US)));
+        keyW += 2f * u;
+        float valW = r.w - 2 * pd - keyW - (mapS > 0 ? mapS + pd : 0);
 
         List<Line> keys = new ArrayList<>();
         List<Line> vals = new ArrayList<>();

@@ -1,0 +1,7 @@
+<en-US>
+First release of GPS Stamp Camera:
+• Stamp photos and videos with map, address, coordinates, date, time and weather
+• 8 stamp templates
+• Photo, Video and Share Photo modes
+• Built-in gallery, no login, no ads
+</en-US>

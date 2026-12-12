@@ -3,8 +3,12 @@
 A GPS map camera for Android that needs **no login or account**. It stamps every photo with a
 map, address, coordinates, date/time, weather and compass heading. You can pick from **8 stamp templates**.
 
-**Download:** [`apk/GPSStampCamera-v1.1.0.apk`](apk/GPSStampCamera-v1.1.0.apk). Copy it to your phone,
-open it, and allow "Install unknown apps" when Android asks. Works on Android 6.0 (API 23) and newer.
+**Download:** [`apk/GPSStampCamera-v1.2.0.apk`](apk/GPSStampCamera-v1.2.0.apk). Copy it to your phone,
+open it, and allow "Install unknown apps" when Android asks. Works on Android 6.0 (API 23) and newer; targets Android 16 (API 36).
+
+**Publishing on Google Play:** see [`play-store/README.md`](play-store/README.md). It covers the signed `.aab`
+(`apk/GPSStampCamera-v1.2.0.aab`), store listing text, icon, feature graphic, screenshots, privacy policy and
+Data safety answers.
 
 ## Features
 

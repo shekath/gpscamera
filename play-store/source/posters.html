@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GPS Stamp Camera – store graphics</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    --ink: #0F1216; --panel: #15181C; --bar: #1B1F24; --amber: #FFC107; --muted: #9AA4AE; --dp: 1.9px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; }
+  body { font-family: Roboto, "Noto Color Emoji", sans-serif; color: #fff; }
+
+  /* ---------- poster (1080 x 1920) ---------- */
+  .poster {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background:
+      radial-gradient(900px 600px at 85% 8%, rgba(255,193,7,.22), transparent 60%),
+      radial-gradient(800px 700px at 0% 100%, rgba(38,198,218,.12), transparent 60%),
+      linear-gradient(180deg, #171B21 0%, #0D1014 100%);
+  }
+  .poster .grid {
+    position: absolute; inset: 0; opacity: .07;
+    background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+    background-size: 90px 90px; mask-image: linear-gradient(180deg, #000 0%, transparent 45%);
+  }
+  .copy { position: absolute; left: 90px; right: 90px; top: 96px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 14px; font: 700 28px "Plus Jakarta Sans", sans-serif;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--amber);
+  }
+  .kicker i { width: 14px; height: 14px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 6px rgba(255,193,7,.2); }
+  h1 {
+    margin-top: 22px; font: 800 84px/1.06 "Plus Jakarta Sans", sans-serif; letter-spacing: -.025em; color: #fff;
+  }
+  h1 em { font-style: normal; color: var(--amber); }
+  .sub { margin-top: 22px; font: 500 34px/1.35 "Plus Jakarta Sans", sans-serif; color: #C9D1D9; max-width: 860px; }
+
+  /* ---------- phone ---------- */
+  .phone {
+    position: absolute; left: 50%; top: 486px; width: 720px; height: 1480px; transform: translateX(-50%) scale(.9); transform-origin: top center;
+    border-radius: 78px; background: #050607; padding: 18px;
+    box-shadow: 0 0 0 3px #2B3036, 0 0 0 9px #0A0C0E, 0 60px 120px rgba(0,0,0,.65), 0 0 160px rgba(255,193,7,.08);
+  }
+  .screen { position: relative; width: 684px; height: 1444px; border-radius: 60px; overflow: hidden; background: #000; }
+  .camera-hole { position: absolute; top: 22px; left: 50%; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #000; box-shadow: inset 0 0 0 4px #15181c; z-index: 30; }
+
+  /* camera app */
+  .topbar { height: calc(56 * var(--dp) + 34px); padding-top: 34px; display: flex; align-items: center; padding-left: 8px; padding-right: 8px; }
+  .icon { width: calc(48 * var(--dp)); height: calc(48 * var(--dp)); display: grid; place-items: center; position: relative; }
+  .icon svg { width: 50px; height: 50px; }
+  .icon b { position: absolute; right: 14px; bottom: 12px; font: 700 20px Roboto; color: var(--amber); }
+  .status { flex: 1; text-align: center; font: 400 23px Roboto, "Noto Color Emoji"; color: #fff; white-space: nowrap; }
+  .preview { position: relative; width: 684px; height: 912px; }
+  .preview canvas { width: 684px; height: 912px; display: block; }
+  .rec {
+    position: absolute; top: 66px; left: 50%; transform: translateX(-50%); padding: 13px 26px; border-radius: 34px;
+    background: rgba(211,47,47,.85); font: 500 25px Roboto; letter-spacing: .02em;
+  }
+  .bottom { height: calc(1444px - 912px - 56 * var(--dp) - 34px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .tchip { padding: 13px 27px; border-radius: 34px; background: rgba(255,255,255,.2); font: 400 25px Roboto; margin-bottom: 19px; }
+  .modes { display: flex; gap: 15px; margin-bottom: 15px; }
+  .modes span { padding: 11px 23px; font: 700 25px Roboto; border-radius: 11px; }
+  .modes span.on { background: var(--amber); color: #111; }
+  .controls { width: 100%; display: flex; align-items: center; }
+  .controls > div { flex: 1; display: grid; place-items: center; }
+  .thumb { width: 99px; height: 99px; border-radius: 19px; background-size: cover; background-position: center; }
+  .shutter { width: 152px; height: 152px; flex: none !important; }
+
+  /* settings-style screens */
+  .actionbar { height: calc(56 * var(--dp) + 40px); padding-top: 40px; background: var(--bar); display: flex; align-items: center; padding-left: 30px; gap: 34px; font: 500 38px Roboto; }
+  .actionbar svg { width: 44px; height: 44px; }
+  .page { background: var(--panel); height: 100%; }
+  .section { padding: 42px 30px 12px; font: 700 23px Roboto; letter-spacing: .08em; color: var(--amber); }
+  .row { display: flex; align-items: center; min-height: 106px; padding: 15px 30px; }
+  .row .t { flex: 1; }
+  .row .l { font: 400 30px Roboto; }
+  .row .s { font: 400 25px Roboto; color: var(--muted); margin-top: 4px; }
+  .switch { width: 72px; height: 40px; border-radius: 20px; background: rgba(255,193,7,.45); position: relative; }
+  .switch::after { content: ""; position: absolute; right: -2px; top: -2px; width: 44px; height: 44px; border-radius: 50%; background: var(--amber); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .switch.off { background: rgba(255,255,255,.25); }
+  .switch.off::after { right: auto; left: -2px; background: #ECEFF1; }
+  .slider { height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); margin-top: 22px; position: relative; }
+  .slider i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--amber); border-radius: 3px; }
+  .slider i::after { content: ""; position: absolute; right: -14px; top: -11px; width: 28px; height: 28px; border-radius: 50%; background: var(--amber); }
+
+  .card { margin: 0 23px 27px; padding: 19px 19px 23px; background: #22262B; border-radius: 27px; }
+  .card.sel { background: #3A3220; }
+  .card canvas { width: 100%; border-radius: 19px; display: block; }
+  .card .n { font: 400 32px Roboto; margin: 19px 0 0 8px; }
+  .card.sel .n { color: var(--amber); }
+  .card .d { font: 400 25px Roboto; color: var(--muted); margin: 4px 0 0 8px; }
+  .hint { padding: 23px 31px; font: 400 25px/1.4 Roboto; color: #B0B8C0; }
+
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; }
+  .gallery .cell { position: relative; height: 222px; overflow: hidden; background: #22262B; }
+  .gallery canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery .play { position: absolute; right: 11px; bottom: 11px; padding: 6px 15px; border-radius: 20px; background: rgba(0,0,0,.55); font: 400 21px Roboto; }
+
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #22262B; border-radius: 42px 42px 0 0; padding: 22px 0 60px; z-index: 20; }
+  .sheet .grab { width: 70px; height: 8px; border-radius: 4px; background: #5A626B; margin: 0 auto 26px; }
+  .sheet .head { display: flex; gap: 22px; align-items: center; padding: 0 34px 26px; border-bottom: 1px solid #343A41; }
+  .sheet .head canvas { width: 112px; height: 150px; border-radius: 14px; }
+  .sheet .head .t1 { font: 500 30px Roboto; }
+  .sheet .head .t2 { font: 400 24px Roboto; color: var(--muted); margin-top: 6px; }
+  .targets { display: grid; grid-template-columns: repeat(4, 1fr); padding: 34px 20px 0; row-gap: 30px; }
+  .targets div { text-align: center; font: 400 23px Roboto; color: #DDE3E8; }
+  .targets i { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; font-style: normal; font-size: 44px; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); z-index: 10; }
+
+  /* ---------- feature graphic (1024 x 500) ---------- */
+  .feature { position: relative; width: 1024px; height: 500px; overflow: hidden;
+    background: radial-gradient(520px 380px at 80% 30%, rgba(255,193,7,.28), transparent 65%), linear-gradient(120deg, #171B21, #0D1014); }
+  .feature .brand { position: absolute; left: 64px; top: 92px; width: 520px; }
+  .feature .brand img { width: 112px; height: 112px; border-radius: 26px; }
+  .feature .brand h2 { margin-top: 26px; font: 800 58px/1.05 "Plus Jakarta Sans"; letter-spacing: -.02em; }
+  .feature .brand p { margin-top: 16px; font: 500 26px/1.35 "Plus Jakarta Sans"; color: #C9D1D9; }
+  .feature .brand p b { color: var(--amber); font-weight: 700; }
+  .feature .shot { position: absolute; right: 54px; top: 50px; width: 400px; height: 400px; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 60px rgba(0,0,0,.55); transform: rotate(-3deg); }
+  .feature .shot canvas { width: 400px; height: 400px; display: block; }
+</style>
+<script src="stamp.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const PHOTOS = "photos/";
+const DATA = {
+  hyd: { place: "Hyderabad, Telangana, India", address: "Plot 21, HITEC City Road, Madhapur, Hyderabad, Telangana 500081, India",
+         lat: 17.448294, lon: 78.391487, utm: "44Q 222931E 1931041N", alt: "542 m", acc: "±4 m", heading: 48,
+         date: "12/12/2026", time: "10:42:18 AM", temp: "24.5°C", wxText: "Partly cloudy", wxEmoji: "⛅", humidity: 58, wind: "11 km/h", pressure: 1012, id: "20261212-104218" },
+  pune: { place: "Pune, Maharashtra, India", address: "Survey No. 112, Baner Road, Baner, Pune, Maharashtra 411045, India",
+         lat: 18.520430, lon: 73.856743, utm: "43Q 379325E 2048148N", alt: "561 m", acc: "±3 m", heading: 132,
+         date: "08/12/2026", time: "06:12:40 PM", temp: "26.1°C", wxText: "Clear sky", wxEmoji: "☀️", humidity: 41, wind: "7 km/h", pressure: 1010, id: "20261208-181240" },
+  blr: { place: "Bengaluru, Karnataka, India", address: "MG Road, Shanthala Nagar, Ashok Nagar, Bengaluru, Karnataka 560001, India",
+         lat: 12.971599, lon: 77.594566, utm: "43P 781477E 1435426N", alt: "920 m", acc: "±5 m", heading: 276,
+         date: "10/12/2026", time: "11:05:52 AM", temp: "22.8°C", wxText: "Overcast", wxEmoji: "☁️", humidity: 66, wind: "13 km/h", pressure: 1013, id: "20261210-110552" },
+  mum: { place: "Mumbai, Maharashtra, India", address: "Linking Road, Bandra West, Mumbai, Maharashtra 400050, India",
+         lat: 19.076090, lon: 72.877426, utm: "43Q 276661E 2110599N", alt: "14 m", acc: "±6 m", heading: 205,
+         date: "11/12/2026", time: "04:28:09 PM", temp: "29.4°C", wxText: "Partly cloudy", wxEmoji: "⛅", humidity: 70, wind: "15 km/h", pressure: 1009, id: "20261211-162809" },
+};
+
+// Stylised street map (stand-in for the OpenStreetMap tile the app downloads).
+function mapImage(seed) {
+  const r = (n) => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 * n; };
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#F2EFE9"/>`;
+  for (let i = 0; i < 9; i++) s += `<rect x="${r(480)}" y="${r(480)}" width="${40 + r(110)}" height="${30 + r(90)}" fill="#E0DCD3" rx="4"/>`;
+  s += `<path d="M${r(80)} 330 C 180 ${250 + r(60)}, 300 ${360 + r(40)}, 520 ${280 + r(60)}" stroke="#AAD3DF" stroke-width="26" fill="none"/>`;
+  s += `<rect x="${60 + r(200)}" y="${40 + r(160)}" width="${90 + r(60)}" height="${70 + r(60)}" fill="#C8E6C9" rx="8"/>`;
+  for (let i = 0; i < 7; i++) { const y = r(512); s += `<line x1="0" y1="${y}" x2="512" y2="${y + r(120) - 60}" stroke="#fff" stroke-width="${8 + r(6)}"/>`; }
+  for (let i = 0; i < 6; i++) { const x = r(512); s += `<line x1="${x}" y1="0" x2="${x + r(140) - 70}" y2="512" stroke="#fff" stroke-width="${8 + r(6)}"/>`; }
+  s += `<line x1="0" y1="${200 + r(80)}" x2="512" y2="${150 + r(120)}" stroke="#FCD68A" stroke-width="16"/>`;
+  s += `<line x1="${180 + r(120)}" y1="0" x2="${200 + r(120)}" y2="512" stroke="#F7FABF" stroke-width="13"/></svg>`;
+  return loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(s));
+}
+const imgCache = {};
+function loadImg(src) {
+  if (!imgCache[src]) imgCache[src] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  return imgCache[src];
+}
+
+// Paints photo (center-cropped) + stamp into a canvas at 2x for crisp downscaling.
+async function stampCanvas(cv, w, h, photo, data, opts, mapSeed, focusY) {
+  const k = 2;
+  cv.width = w * k; cv.height = h * k;
+  const ctx = cv.getContext("2d");
+  const img = await loadImg(PHOTOS + photo + ".jpg");
+  const map = await mapImage(mapSeed || 7);
+  const s = Math.max(cv.width / img.width, cv.height / img.height);
+  const dw = img.width * s, dh = img.height * s;
+  ctx.drawImage(img, (cv.width - dw) / 2, (cv.height - dh) * (focusY == null ? 0.5 : focusY), dw, dh);
+  if (opts) drawStamp(ctx, cv.width, cv.height, data, opts, map);
+}
+
+const ICON = {
+  flash: `<svg viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"><path d="M28 9 L17 26 H25 L21 41 L33 23 H25 Z"/><line x1="12" y1="10" x2="38" y2="40" stroke-linecap="round"/></svg>`,
+  timer: `<svg viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="25" cy="27" r="11"/><line x1="25" y1="27" x2="25" y2="21"/><line x1="21" y1="12" x2="29" y2="12"/></svg>`,
+  grid: `<svg viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="2.6" opacity=".55"><rect x="12" y="12" width="26" height="26"/><path d="M20.7 12v26M29.3 12v26M12 20.7h26M12 29.3h26"/></svg>`,
+  gear: `<svg viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="25" cy="25" r="4.5"/><circle cx="25" cy="25" r="9.4"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<line x1="${25+Math.cos(a)*9.4}" y1="${25+Math.sin(a)*9.4}" x2="${25+Math.cos(a)*13}" y2="${25+Math.sin(a)*13}"/>`}).join("")}</svg>`,
+  swap: `<svg viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M13 21 A13 13 0 0 1 36 18"/><path d="M37 29 A13 13 0 0 1 14 32"/><path d="M36 18 L31 17.6 M36 18 L36.4 13"/><path d="M14 32 L19 32.4 M14 32 L13.6 37"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>`,
+};
+function shutterSvg(mode, recording) {
+  const fill = mode === "VIDEO" ? "#E53935" : mode === "SHARE PHOTO" ? "#FFC107" : "#fff";
+  const inner = recording ? `<rect x="47" y="47" width="58" height="58" rx="10" fill="${fill}"/>` : `<circle cx="76" cy="76" r="53" fill="${fill}"/>`;
+  const share = mode === "SHARE PHOTO" ? `<g fill="#111" stroke="#111" stroke-width="4"><circle cx="89" cy="64" r="6"/><circle cx="89" cy="88" r="6"/><circle cx="63" cy="76" r="6"/><line x1="63" y1="76" x2="89" y2="64"/><line x1="63" y1="76" x2="89" y2="88"/></g>` : "";
+  return `<svg viewBox="0 0 152 152" class="shutter"><circle cx="76" cy="76" r="65" fill="none" stroke="#fff" stroke-width="7"/>${inner}${share}</svg>`;
+}
+
+function poster(kicker, title, sub, screenHtml) {
+  return `<div class="poster"><div class="grid"></div>
+    <div class="copy"><div class="kicker"><i></i>${kicker}</div><h1>${title}</h1><div class="sub">${sub}</div></div>
+    <div class="phone"><div class="screen"><div class="camera-hole"></div>${screenHtml}</div></div></div>`;
+}
+function cameraScreen({ mode = "PHOTO", template = "Classic", status = "\u{1F4CD} GPS ±4 m", recording = false, rec = "", thumb = "construction", extra = "" }) {
+  return `<div class="topbar"><div class="icon">${ICON.flash}</div><div class="icon">${ICON.timer}${mode === "VIDEO" ? "" : ""}</div><div class="icon">${ICON.grid}</div>
+      <div class="status">${status}</div><div class="icon">${ICON.gear}</div></div>
+    <div class="preview"><canvas id="pv"></canvas>${recording ? `<div class="rec">● REC  ${rec}</div>` : ""}</div>
+    <div class="bottom"><div class="tchip">▦&nbsp; ${template} &nbsp;▸</div>
+      <div class="modes">${["SHARE PHOTO", "PHOTO", "VIDEO"].map(m => `<span class="${m === mode ? "on" : ""}">${m}</span>`).join("")}</div>
+      <div class="controls"><div><div class="thumb" style="background-image:url(${PHOTOS}${thumb}.jpg)"></div></div>${shutterSvg(mode, recording)}<div><div class="icon">${ICON.swap}</div></div></div>
+    </div>${extra}`;
+}
+
+const SCREENS = {
+  async s1(root) {
+    root.innerHTML = poster("No login needed", "Map, address &amp; time on <em>every photo</em>",
+      "Geotag photos with GPS coordinates, a live map and the street address, stamped right on the picture.",
+      cameraScreen({ mode: "PHOTO", template: "Classic", thumb: "survey-team" }));
+    await stampCanvas(document.getElementById("pv"), 684, 912, "construction", DATA.hyd, { template: 0, note: "Block C – slab casting, level 4" }, 11, 0.4);
+  },
+  async s2(root) {
+    const cards = [[1, "field-sunset", DATA.pune, 23], [3, "survey-team", DATA.hyd, 5], [4, "solar", DATA.blr, 9]];
+    root.innerHTML = poster("8 stamp templates", "A stamp style <em>for every job</em>",
+      "Classic, Advanced, Report, Field Log and more. Swipe the preview to switch.",
+      `<div class="page"><div class="actionbar">${ICON.back}Stamp Templates</div>
+        <div class="hint">Tip: swipe left/right on the camera preview to switch templates quickly.</div>
+        ${cards.map(([t], i) => `<div class="card ${i === 0 ? "sel" : ""}"><canvas id="c${i}"></canvas>
+          <div class="n">${i === 0 ? "✓&nbsp; " : ""}${STAMP_NAMES[t]}</div><div class="d">${STAMP_DESCRIPTIONS[t]}</div></div>`).join("")}</div>`);
+    for (let i = 0; i < cards.length; i++) {
+      const [t, photo, d, seed] = cards[i];
+      await stampCanvas(document.getElementById("c" + i), 600, 450, photo, d, { template: t, title: t === 3 ? "Site A – Foundation check" : "" }, seed);
+    }
+  },
+  async s3(root) {
+    root.innerHTML = poster("Video mode", "Record videos with the <em>stamp built in</em>",
+      "The map, address, coordinates and a live clock are recorded into the video itself. Share it anywhere.",
+      cameraScreen({ mode: "VIDEO", template: "Ribbon", recording: true, rec: "00:27", thumb: "solar" }));
+    await stampCanvas(document.getElementById("pv"), 684, 912, "solar", DATA.blr, { template: 6, title: "Solar farm – row 14 inspection", accent: 7 }, 9);
+  },
+  async s4(root) {
+    root.innerHTML = poster("Advanced stamp", "Weather, compass, <em>altitude &amp; accuracy</em>",
+      "Add live weather, heading, elevation and GPS accuracy, plus your own title and notes.",
+      cameraScreen({ mode: "PHOTO", template: "Advanced", status: "\u{1F4CD} GPS ±3 m", thumb: "field-sunset" }));
+    await stampCanvas(document.getElementById("pv"), 684, 912, "field-sunset", DATA.pune, { template: 1, note: "Wheat field, plot 7" }, 23);
+  },
+  async s5(root) {
+    root.innerHTML = poster("Share Photo mode", "Snap, stamp &amp; <em>share</em>",
+      "In Share Photo mode the share menu opens the moment you take the picture.",
+      cameraScreen({ mode: "SHARE PHOTO", template: "Badge", status: "\u{1F4CD} GPS ±6 m", thumb: "street",
+        extra: `<div class="dim"></div><div class="sheet"><div class="grab"></div>
+          <div class="head"><canvas id="sh"></canvas><div><div class="t1">Share photo</div><div class="t2">GPS_20261211_162809.jpg</div></div></div>
+          <div class="targets">
+            <div><i style="background:#1E88E5">✉️</i>Email</div><div><i style="background:#43A047">\u{1F4AC}</i>Messages</div>
+            <div><i style="background:#8E24AA">\u{1F4F6}</i>Nearby</div><div><i style="background:#F4511E">\u{1F4C1}</i>Files</div>
+            <div><i style="background:#3949AB">\u{1F4F2}</i>Bluetooth</div><div><i style="background:#00897B">☁️</i>Cloud</div>
+            <div><i style="background:#6D4C41">\u{1F5A8}️</i>Print</div><div><i style="background:#546E7A">⋯</i>More</div>
+          </div></div>` }));
+    await stampCanvas(document.getElementById("pv"), 684, 912, "street", DATA.mum, { template: 5 }, 31);
+    await stampCanvas(document.getElementById("sh"), 112, 150, "street", DATA.mum, { template: 5 }, 31);
+  },
+  async s6(root) {
+    root.innerHTML = poster("Site reports", "Proof of work for <em>sites &amp; surveys</em>",
+      "Report and Field Log templates record who, where and when, ready for audits and client updates.",
+      cameraScreen({ mode: "PHOTO", template: "Report", status: "\u{1F4CD} GPS ±4 m", thumb: "construction" }));
+    await stampCanvas(document.getElementById("pv"), 684, 912, "survey-team", DATA.hyd, { template: 3, title: "Site A – Foundation check", note: "Inspected by: Team 2" }, 5, 0.6);
+  },
+  async s7(root) {
+    root.innerHTML = poster("Fully customisable", "Make every stamp <em>your own</em>",
+      "Choose what to show, coordinate format (Decimal, DMS, UTM), date style, colours, size and position.",
+      `<div class="page"><div class="actionbar">${ICON.back}Settings</div>
+        <canvas id="st" style="width:684px;height:385px;display:block"></canvas>
+        <div class="section">TEMPLATE</div>
+        <div class="row"><div class="t"><div class="l">Stamp template</div><div class="s">Coordinates</div></div></div>
+        <div class="row"><div class="t"><div class="l">Accent colour</div><div class="s">Amber</div></div></div>
+        <div class="row"><div class="t"><div class="l">Background opacity</div><div class="s">60%</div><div class="slider"><i style="width:60%"></i></div></div></div>
+        <div class="section">FORMATS</div>
+        <div class="row"><div class="t"><div class="l">Coordinates</div><div class="s">DMS (12°58'17.8"N)</div></div></div>
+        <div class="section">SHOW ON STAMP</div>
+        <div class="row"><div class="t"><div class="l">Map</div></div><div class="switch"></div></div>
+        <div class="row"><div class="t"><div class="l">Weather</div></div><div class="switch"></div></div>
+        <div class="row"><div class="t"><div class="l">Compass heading</div></div><div class="switch off"></div></div>
+      </div>`);
+    await stampCanvas(document.getElementById("st"), 684, 385, "plans", DATA.blr, { template: 4, coordFormat: 1 }, 17);
+  },
+  async s8(root) {
+    const items = [["construction", 0, DATA.hyd], ["solar", 6, DATA.blr, 1], ["field-sunset", 1, DATA.pune], ["survey-team", 3, DATA.hyd],
+      ["street", 5, DATA.mum, 1], ["plans", 4, DATA.blr], ["market", 2, DATA.mum], ["city", 7, DATA.pune, 1], ["construction", 1, DATA.hyd],
+      ["solar", 0, DATA.blr], ["field-sunset", 5, DATA.pune, 1], ["survey-team", 6, DATA.hyd]];
+    root.innerHTML = poster("Private by design", "No login. <em>No ads.</em>",
+      "Photos and videos stay on your phone, saved to your gallery with GPS location data.",
+      `<div class="page"><div class="actionbar">${ICON.back}My Photos (12)</div>
+        <div class="gallery">${items.map((it, i) => `<div class="cell"><canvas id="g${i}"></canvas>${it[3] ? '<span class="play">▶</span>' : ""}</div>`).join("")}</div></div>`);
+    for (let i = 0; i < items.length; i++) {
+      const [p, t, d] = items[i];
+      await stampCanvas(document.getElementById("g" + i), 222, 296, p, d, { template: t }, i * 7 + 3);
+    }
+  },
+  async feature(root) {
+    root.innerHTML = `<div class="feature"><div class="brand"><img src="../graphics/icon-512.png">
+        <h2>GPS Stamp Camera</h2><p>Map, address, coordinates &amp; time on every <b>photo</b> and <b>video</b>. No login.</p></div>
+        <div class="shot"><canvas id="fc"></canvas></div></div>`;
+    await stampCanvas(document.getElementById("fc"), 400, 400, "construction", DATA.hyd, { template: 0, watermark: false }, 11, 0.4);
+  },
+};
+
+window.render = async function (name) {
+  const root = document.getElementById("root");
+  await document.fonts.ready;
+  await SCREENS[name](root);
+  await document.fonts.ready;
+  return true;
+};
+</script>
+</body>
+</html>

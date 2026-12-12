@@ -1,0 +1,43 @@
+GPS Stamp Camera adds your location to every photo and video you take. Each picture gets a clear stamp with a map, the full street address, GPS coordinates, date and time, so anyone can see where and when it was captured.
+
+No account, no login and no ads. Open the app and start shooting.
+
+WHO IT IS FOR
+• Site engineers, contractors and supervisors recording daily progress
+• Surveyors, field staff and inspectors who need proof of visit
+• Real estate agents, delivery teams and service technicians
+• Farmers, solar and utility workers documenting assets
+• Travellers who want to remember exactly where a photo was taken
+
+WHAT YOU CAN ADD TO THE STAMP
+• Map of your location: standard, satellite, terrain or hybrid view, with adjustable zoom
+• Place name and full street address
+• Latitude and longitude in Decimal, Degrees-Minutes-Seconds, Degrees + decimal minutes or UTM
+• Date and time in six date formats, 12 or 24 hour, with time zone (GMT offset)
+• Current weather: temperature, conditions, humidity, wind and pressure
+• Compass heading, altitude and GPS accuracy
+• Your own title (for example a project or site name) and a note
+
+8 STAMP TEMPLATES
+Classic, Advanced, Minimal, Report, Coordinates, Badge, Ribbon and Field Log. Swipe left or right on the camera preview to switch between them. The stamp you see on the preview is exactly what gets saved.
+
+THREE CAMERA MODES
+• Photo: take geotagged photos with the stamp
+• Video: record videos with the location stamp built into the video, with sound. The clock on the stamp keeps running while you record
+• Share Photo: the share menu opens right after you take the picture, so you can send it straight away
+
+CUSTOMISE THE LOOK
+Move the stamp to the top or bottom, choose an accent colour, set the background opacity and text size, and switch each item on or off.
+
+CAMERA FEATURES
+Tap to focus, pinch to zoom, flash and torch, front and back camera, 3, 5 or 10 second timer, grid lines, and the volume button as a shutter.
+
+YOUR PHOTOS STAY ON YOUR PHONE
+Photos are saved to Pictures/GPS Stamp Camera and videos to Movies/GPS Stamp Camera, and they appear in your normal gallery. Photos also keep GPS location in their EXIF data. The built-in gallery lets you view, play, share and delete your photos and videos. You can optionally keep an un-stamped copy of each photo.
+
+PERMISSIONS
+• Camera: to take photos and videos
+• Location (only while the app is open): to show your coordinates, address, map and weather on the stamp
+• Microphone: to record sound in Video mode (optional)
+
+Map data © OpenStreetMap contributors. Weather data by Open-Meteo.com.
