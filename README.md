@@ -3,13 +3,15 @@
 A GPS map camera for Android that needs **no login or account**. It stamps every photo with a
 map, address, coordinates, date/time, weather and compass heading. You can pick from **8 stamp templates**.
 
-**Download:** [`apk/GPSStampCamera-v1.0.0.apk`](apk/GPSStampCamera-v1.0.0.apk). Copy it to your phone,
+**Download:** [`apk/GPSStampCamera-v1.1.0.apk`](apk/GPSStampCamera-v1.1.0.apk). Copy it to your phone,
 open it, and allow "Install unknown apps" when Android asks. Works on Android 6.0 (API 23) and newer.
 
 ## Features
 
 | Area | What it does |
 |---|---|
+| Modes | **Share Photo** (the share menu for WhatsApp, Gmail, Drive and so on opens right after each shot), **Photo**, **Video** |
+| Video | Records MP4 (720×960 or 1080×1440, with sound) with the GPS stamp **burned into the video**; the time on the stamp updates every second. After recording: Share / Play |
 | Camera | Live preview, tap to focus, pinch to zoom, flash (off / auto / on), front/back camera, 3/5/10 s timer, grid, volume-key shutter |
 | Live stamp | The stamp is drawn on the preview exactly as it will be saved. Swipe left/right on the preview to change template |
 | Location | GPS + network fix, accuracy, altitude, reverse-geocoded place name and full address (uses the phone's built-in geocoder) |
@@ -19,8 +21,8 @@ open it, and allow "Install unknown apps" when Android asks. Works on Android 6.
 | Formats | Coordinates as Decimal, DMS, Degrees + minutes, or UTM; 6 date formats; 12/24 h; GMT offset; metric/imperial |
 | Custom text | Title / project name and a note line |
 | Styling | Stamp at top or bottom, 8 accent colours, background opacity, text size |
-| Saving | JPEG to `Pictures/GPS Stamp Camera` with GPS EXIF tags. Option to also keep the un-stamped original |
-| Gallery | Built-in gallery of your stamped photos, with full-screen view, share and delete |
+| Saving | Photos: JPEG to `Pictures/GPS Stamp Camera` with GPS EXIF tags (option to also keep the un-stamped original). Videos: `Movies/GPS Stamp Camera` |
+| Gallery | Built-in gallery of your photos and videos, with full-screen view, video playback, share and delete |
 | Privacy | No account, no analytics, no ads. Network is only used for map tiles and weather |
 
 ### Templates
@@ -75,13 +77,14 @@ app/src/main/java/com/gpsstamp/camera/
   MapTiles.java           slippy-map tile download, stitching and cache
   Weather.java            Open-Meteo current weather
   Formats.java            coordinate (incl. UTM), date, unit formatting
-  PhotoSaver.java         MediaStore save + GPS EXIF
+  VideoPipeline.java      OpenGL path for video: camera frames + stamp overlay -> preview and encoder
+  PhotoSaver.java         MediaStore save (photos + videos) + GPS EXIF
   TemplatesActivity.java  template picker with live previews
   SettingsActivity.java   all options, with a live stamp preview
   GalleryActivity.java / ViewerActivity.java
 ```
 
-The app uses only the Android framework (no AndroidX or third-party libraries), so the APK is about 100 KB.
+The app uses only the Android framework (no AndroidX or third-party libraries), so the APK is about 120 KB.
 
 ## Attribution
 

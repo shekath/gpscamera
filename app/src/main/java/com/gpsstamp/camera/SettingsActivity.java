@@ -95,10 +95,14 @@ public class SettingsActivity extends Activity {
         toggle("Also save original (no stamp)", Prefs.SAVE_ORIGINAL, false);
         seek("JPEG quality", Prefs.JPEG_QUALITY, 60, 100, 92, "");
 
+        section("Video");
+        choice("Video quality", Prefs.VIDEO_QUALITY, new String[]{"Standard (720 × 960)", "High (1080 × 1440)"}, false);
+        toggle("Record sound", Prefs.RECORD_AUDIO, true);
+
         section("About");
         TextView about = new TextView(this);
         about.setText("GPS Stamp Camera works without any account or login. Photos are saved to Pictures/"
-                + PhotoSaver.FOLDER + " with GPS EXIF tags.\n\nMap data © OpenStreetMap contributors, OpenTopoMap, Esri. "
+                + PhotoSaver.FOLDER + " with GPS EXIF tags, videos to Movies/" + PhotoSaver.FOLDER + " with the stamp burned in.\n\nMap data © OpenStreetMap contributors, OpenTopoMap, Esri. "
                 + "Weather by Open-Meteo.com. Address lookup uses your phone's built-in geocoder.");
         about.setTextColor(0xFFB0B8C0);
         about.setTextSize(13);

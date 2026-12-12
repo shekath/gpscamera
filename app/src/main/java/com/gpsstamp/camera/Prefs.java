@@ -35,6 +35,11 @@ public final class Prefs {
     public static final String TIMER = "timer";
     public static final String GRID = "grid";
     public static final String FACING = "facing";
+    public static final String MODE = "mode";
+    public static final String VIDEO_QUALITY = "video_quality";
+    public static final String RECORD_AUDIO = "record_audio";
+
+    public static final int MODE_SHARE = 0, MODE_PHOTO = 1, MODE_VIDEO = 2;
 
     public static final int[] ACCENTS = {
             0xFFFFC107, 0xFF4CAF50, 0xFF2196F3, 0xFFF44336,
@@ -87,5 +92,8 @@ public final class Prefs {
     public boolean showNote() { return sp.getBoolean(SHOW_NOTE, true); }
     public boolean showWatermark() { return sp.getBoolean(SHOW_WATERMARK, true); }
     public boolean saveOriginal() { return sp.getBoolean(SAVE_ORIGINAL, false); }
+    public int mode() { return sp.getInt(MODE, MODE_PHOTO); }
+    public boolean highVideo() { return sp.getInt(VIDEO_QUALITY, 0) == 1; }
+    public boolean recordAudio() { return sp.getBoolean(RECORD_AUDIO, true); }
     public int jpegQuality() { return sp.getInt(JPEG_QUALITY, 92); }
 }

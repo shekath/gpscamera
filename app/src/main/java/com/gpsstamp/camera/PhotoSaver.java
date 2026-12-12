@@ -68,6 +68,42 @@ public final class PhotoSaver {
         return uri;
     }
 
+    /** Moves a finished recording into Movies/GPS Stamp Camera and returns its content Uri. */
+    public static Uri saveVideo(Context ctx, File src, StampData d, long startTime) throws Exception {
+        String name = "GPS_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date(startTime)) + ".mp4";
+        ContentResolver cr = ctx.getContentResolver();
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        v.put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
+        v.put(MediaStore.Video.VideoColumns.DATE_TAKEN, startTime);
+        Uri uri;
+        if (Build.VERSION.SDK_INT >= 29) {
+            v.put("relative_path", Environment.DIRECTORY_MOVIES + "/" + FOLDER);
+            v.put("is_pending", 1);
+            uri = cr.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) throw new IllegalStateException("MediaStore insert failed");
+            copy(src, cr.openOutputStream(uri));
+            ContentValues done = new ContentValues();
+            done.put("is_pending", 0);
+            cr.update(uri, done, null, null);
+        } else {
+            if (d.hasFix) {
+                v.put(MediaStore.Video.VideoColumns.LATITUDE, d.lat);
+                v.put(MediaStore.Video.VideoColumns.LONGITUDE, d.lon);
+            }
+            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), FOLDER);
+            if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Cannot create " + dir);
+            File out = new File(dir, name);
+            copy(src, new FileOutputStream(out));
+            v.put(MediaStore.MediaColumns.DATA, out.getAbsolutePath());
+            v.put(MediaStore.MediaColumns.SIZE, out.length());
+            uri = cr.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) uri = Uri.fromFile(out);
+        }
+        src.delete();
+        return uri;
+    }
+
     private static void copy(File src, OutputStream os) throws Exception {
         if (os == null) throw new IllegalStateException("No output stream");
         InputStream in = new FileInputStream(src);

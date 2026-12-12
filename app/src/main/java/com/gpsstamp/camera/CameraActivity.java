@@ -13,6 +13,8 @@ import android.graphics.RectF;
 import android.hardware.Camera;
 import android.location.LocationManager;
 import android.media.ExifInterface;
+import android.media.MediaRecorder;
+import android.graphics.SurfaceTexture;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -49,6 +51,7 @@ import java.util.concurrent.Executors;
 public class CameraActivity extends Activity implements SurfaceHolder.Callback, LocationTracker.Listener {
 
     private static final int REQ_PERMS = 1;
+    private static final int REQ_AUDIO = 2;
     private static final int[] TIMERS = {0, 3, 5, 10};
     private static final String[] FLASH_MODES = {
             Camera.Parameters.FLASH_MODE_OFF, Camera.Parameters.FLASH_MODE_AUTO, Camera.Parameters.FLASH_MODE_ON
@@ -74,6 +77,28 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
     private OrientationEventListener orientationListener;
     private int deviceOrientation;
     private Uri lastPhoto;
+
+    // Video mode
+    private static final String[] MODE_NAMES = {"SHARE PHOTO", "PHOTO", "VIDEO"};
+    private final TextView[] modeTabs = new TextView[3];
+    private TextView recChip;
+    private VideoPipeline pipeline;
+    private SurfaceTexture pipelineTexture;
+    private MediaRecorder recorder;
+    private File recFile;
+    private boolean recording;
+    private long recStart;
+    private StampData recData;
+    private int encW, encH;
+    private final Runnable recTicker = new Runnable() {
+        @Override public void run() {
+            if (!recording) return;
+            long s = (System.currentTimeMillis() - recStart) / 1000;
+            recChip.setText(String.format(Locale.US, "\u25CF REC  %02d:%02d", s / 60, s % 60));
+            pushVideoOverlay();
+            ui.postDelayed(this, 1000);
+        }
+    };
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
             overlay.invalidate();
@@ -102,7 +127,7 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         int sw = getResources().getDisplayMetrics().widthPixels;
         int sh = getResources().getDisplayMetrics().heightPixels;
         int topH = U.dp(this, 56);
-        int minBottom = U.dp(this, 150);
+        int minBottom = U.dp(this, 196);
         int pw = sw, ph = sw * 4 / 3;
         if (topH + ph + minBottom > sh) {
             ph = Math.max(U.dp(this, 200), sh - topH - minBottom);
@@ -138,6 +163,12 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         previewHolder.addView(surface, new FrameLayout.LayoutParams(-1, -1));
         overlay = new OverlayView(this, prefs);
         previewHolder.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
+        recChip = U.chip(this, "");
+        recChip.setBackground(U.round(0xCCD32F2F, U.dp(this, 18)));
+        recChip.setVisibility(View.GONE);
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        rlp.topMargin = U.dp(this, 10);
+        previewHolder.addView(recChip, rlp);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(pw, ph);
         plp.gravity = Gravity.CENTER_HORIZONTAL;
         col.addView(previewHolder, plp);
@@ -150,8 +181,30 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         templateChip = U.chip(this, "");
         templateChip.setBackground(U.round(0x33FFFFFF, U.dp(this, 18)));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
-        tlp.bottomMargin = U.dp(this, 14);
+        tlp.bottomMargin = U.dp(this, 10);
         bottom.addView(templateChip, tlp);
+
+        LinearLayout modes = new LinearLayout(this);
+        modes.setGravity(Gravity.CENTER);
+        for (int i = 0; i < MODE_NAMES.length; i++) {
+            final int m = i;
+            TextView t = new TextView(this);
+            t.setText(MODE_NAMES[i]);
+            t.setTextSize(13);
+            t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            t.setGravity(Gravity.CENTER);
+            t.setPadding(U.dp(this, 12), U.dp(this, 6), U.dp(this, 12), U.dp(this, 6));
+            t.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { setMode(m); }
+            });
+            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-2, -2);
+            mlp.leftMargin = mlp.rightMargin = U.dp(this, 4);
+            modes.addView(t, mlp);
+            modeTabs[i] = t;
+        }
+        LinearLayout.LayoutParams mblp = new LinearLayout.LayoutParams(-2, -2);
+        mblp.bottomMargin = U.dp(this, 8);
+        bottom.addView(modes, mblp);
 
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER_VERTICAL);
@@ -193,16 +246,19 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         });
         settings.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
+                if (recording) return;
                 startActivity(new Intent(CameraActivity.this, SettingsActivity.class));
             }
         });
         templateChip.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
+                if (recording) return;
                 startActivity(new Intent(CameraActivity.this, TemplatesActivity.class));
             }
         });
         galleryThumb.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
+                if (recording) return;
                 startActivity(new Intent(CameraActivity.this, GalleryActivity.class));
             }
         });
@@ -211,7 +267,7 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         });
         switchBtn.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                if (Camera.getNumberOfCameras() < 2) return;
+                if (Camera.getNumberOfCameras() < 2 || recording) return;
                 prefs.put(Prefs.FACING, prefs.getInt(Prefs.FACING, Camera.CameraInfo.CAMERA_FACING_BACK)
                         == Camera.CameraInfo.CAMERA_FACING_BACK ? Camera.CameraInfo.CAMERA_FACING_FRONT : Camera.CameraInfo.CAMERA_FACING_BACK);
                 closeCamera();
@@ -241,6 +297,14 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         timerBtn.setBadge(t == 0 ? "" : String.valueOf(t));
         gridBtn.setAlpha(prefs.getBool(Prefs.GRID, false) ? 1f : 0.55f);
         templateChip.setText("▦  " + StampRenderer.NAMES[prefs.template()] + "  ▸");
+        int mode = prefs.mode();
+        for (int i = 0; i < modeTabs.length; i++) {
+            boolean sel = i == mode;
+            modeTabs[i].setTextColor(sel ? 0xFF111111 : 0xFFFFFFFF);
+            modeTabs[i].setBackground(sel ? U.round(0xFFFFC107, U.dp(this, 6)) : null);
+            modeTabs[i].setAlpha(recording && !sel ? 0.35f : 1f);
+        }
+        shutter.invalidate();
     }
 
     private void setupGestures() {
@@ -341,6 +405,7 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
     @Override protected void onPause() {
         super.onPause();
         ui.removeCallbacks(ticker);
+        if (recording) stopRecording();
         orientationListener.disable();
         tracker.stop();
         closeCamera();
@@ -391,6 +456,8 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         }
         if (Build.VERSION.SDK_INT < 29 && !has(Manifest.permission.WRITE_EXTERNAL_STORAGE))
             need.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        if (prefs.mode() == Prefs.MODE_VIDEO && prefs.recordAudio() && !has(Manifest.permission.RECORD_AUDIO))
+            need.add(Manifest.permission.RECORD_AUDIO);
         if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), REQ_PERMS);
     }
 
@@ -429,7 +496,9 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
 
     @Override public void surfaceDestroyed(SurfaceHolder h) {
         surfaceReady = false;
+        if (recording) stopRecording();
         closeCamera();
+        releasePipeline();
     }
 
     private boolean isFront() {
@@ -454,18 +523,32 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         try {
             camera = Camera.open(cameraId);
             Camera.Parameters ps = camera.getParameters();
+            boolean video = prefs.mode() == Prefs.MODE_VIDEO;
             Camera.Size pic = choosePictureSize(ps.getSupportedPictureSizes());
             if (pic != null) ps.setPictureSize(pic.width, pic.height);
-            Camera.Size prev = choosePreviewSize(ps.getSupportedPreviewSizes(), pic);
+            Camera.Size prev = choosePreviewSize(ps.getSupportedPreviewSizes(), pic, video ? 1280 : 1920);
             if (prev != null) ps.setPreviewSize(prev.width, prev.height);
             List<String> fm = ps.getSupportedFocusModes();
-            if (fm != null && fm.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE))
+            if (video && fm != null && fm.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO))
+                ps.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO);
+            else if (fm != null && fm.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE))
                 ps.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE);
             ps.setJpegQuality(95);
             camera.setParameters(ps);
             applyFlash();
             camera.setDisplayOrientation(displayOrientation());
-            camera.setPreviewDisplay(surface.getHolder());
+            if (video) {
+                // In video mode frames go through OpenGL so the stamp can be burned into the recording.
+                if (pipeline == null) {
+                    pipeline = new VideoPipeline();
+                    pipelineTexture = pipeline.start(surface.getHolder().getSurface(),
+                            Math.max(1, surface.getWidth()), Math.max(1, surface.getHeight()));
+                }
+                if (prev != null) pipelineTexture.setDefaultBufferSize(prev.width, prev.height);
+                camera.setPreviewTexture(pipelineTexture);
+            } else {
+                camera.setPreviewDisplay(surface.getHolder());
+            }
             camera.startPreview();
         } catch (Exception e) {
             closeCamera();
@@ -490,6 +573,8 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
             Camera.Parameters ps = camera.getParameters();
             List<String> modes = ps.getSupportedFlashModes();
             String m = FLASH_MODES[prefs.getInt(Prefs.FLASH, 0)];
+            if (prefs.mode() == Prefs.MODE_VIDEO)
+                m = m.equals(Camera.Parameters.FLASH_MODE_OFF) ? m : Camera.Parameters.FLASH_MODE_TORCH;
             if (modes != null && modes.contains(m)) {
                 ps.setFlashMode(m);
                 camera.setParameters(ps);
@@ -528,12 +613,12 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         return sizes.isEmpty() ? null : sizes.get(0);
     }
 
-    private static Camera.Size choosePreviewSize(List<Camera.Size> sizes, Camera.Size pic) {
+    private static Camera.Size choosePreviewSize(List<Camera.Size> sizes, Camera.Size pic, int maxWidth) {
         float target = pic != null ? (float) pic.width / pic.height : 4f / 3f;
         Camera.Size best = null;
         for (Camera.Size s : sizes) {
             if (Math.abs((float) s.width / s.height - target) > 0.03f) continue;
-            if (s.width > 1920) continue;
+            if (s.width > maxWidth) continue;
             if (best == null || s.width > best.width) best = s;
         }
         if (best == null && !sizes.isEmpty()) best = sizes.get(0);
@@ -543,11 +628,16 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
     // ---------------------------------------------------------------- capture
 
     private void capture() {
+        if (prefs.mode() == Prefs.MODE_VIDEO && recording) {
+            stopRecording();
+            return;
+        }
         if (camera == null || busy) return;
         busy = true;
         final int t = TIMERS[prefs.getInt(Prefs.TIMER, 0)];
         if (t == 0) {
-            takePicture();
+            if (prefs.mode() == Prefs.MODE_VIDEO) startRecording();
+            else takePicture();
             return;
         }
         final int[] left = {t};
@@ -557,6 +647,7 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
                 left[0]--;
                 overlay.setCountdown(left[0]);
                 if (left[0] > 0) ui.postDelayed(this, 1000);
+                else if (prefs.mode() == Prefs.MODE_VIDEO) startRecording();
                 else takePicture();
             }
         }, 1000);
@@ -601,6 +692,7 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
 
     private void process(final byte[] jpeg, final StampData d, final Bitmap map) {
         final Prefs p = prefs;
+        final boolean shareAfter = p.mode() == Prefs.MODE_SHARE;
         worker.execute(new Runnable() {
             @Override public void run() {
                 try {
@@ -650,7 +742,8 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
                         @Override public void run() {
                             lastPhoto = uri;
                             galleryThumb.setImageBitmap(thumb);
-                            Toast.makeText(CameraActivity.this, "Saved to Pictures/" + PhotoSaver.FOLDER, Toast.LENGTH_SHORT).show();
+                            if (shareAfter) ViewerActivity.share(CameraActivity.this, uri);
+                            else Toast.makeText(CameraActivity.this, "Saved to Pictures/" + PhotoSaver.FOLDER, Toast.LENGTH_SHORT).show();
                         }
                     });
                 } catch (final Throwable e) {
@@ -662,6 +755,180 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
                 }
             }
         });
+    }
+
+    // ---------------------------------------------------------------- modes & video
+
+    private void setMode(int m) {
+        if (recording || busy || m == prefs.mode()) return;
+        boolean wasVideo = prefs.mode() == Prefs.MODE_VIDEO;
+        prefs.put(Prefs.MODE, m);
+        boolean isVideo = m == Prefs.MODE_VIDEO;
+        if (isVideo && prefs.recordAudio() && !has(Manifest.permission.RECORD_AUDIO))
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO);
+        if (wasVideo != isVideo && camera != null) {
+            closeCamera();
+            if (!isVideo) releasePipeline();
+            openCamera();
+        } else {
+            applyFlash();
+        }
+        refreshButtons();
+        if (m == Prefs.MODE_SHARE)
+            Toast.makeText(this, "Share Photo: the share menu opens right after each photo", Toast.LENGTH_SHORT).show();
+        else if (isVideo)
+            Toast.makeText(this, "Video: the GPS stamp is recorded into the video", Toast.LENGTH_SHORT).show();
+    }
+
+    private void releasePipeline() {
+        if (pipeline != null) {
+            pipeline.release();
+            pipeline = null;
+            pipelineTexture = null;
+        }
+    }
+
+    private void startRecording() {
+        busy = false;
+        if (camera == null || pipeline == null || recording) return;
+        boolean high = prefs.highVideo();
+        encW = high ? 1080 : 720;
+        encH = high ? 1440 : 960;
+        boolean audio = prefs.recordAudio() && has(Manifest.permission.RECORD_AUDIO);
+        recFile = new File(getCacheDir(), "recording_" + System.currentTimeMillis() + ".mp4");
+        try {
+            try {
+                recorder = newRecorder(audio);
+            } catch (Exception e) {
+                if (!audio) throw e;
+                recorder = newRecorder(false);   // microphone busy or unsupported: record without sound
+                Toast.makeText(this, "Recording without sound", Toast.LENGTH_SHORT).show();
+            }
+            synchronized (Live.data) {
+                recData = Live.data.copy();
+            }
+            recStart = System.currentTimeMillis();
+            recData.time = recStart;
+            recording = true;
+            pushVideoOverlay();
+            pipeline.setEncoder(recorder.getSurface(), encW, encH);
+            recorder.start();
+        } catch (Exception e) {
+            recording = false;
+            if (recorder != null) {
+                recorder.release();
+                recorder = null;
+            }
+            if (pipeline != null) pipeline.clearEncoder();
+            recFile.delete();
+            Toast.makeText(this, "Could not start video: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            refreshButtons();
+            return;
+        }
+        recChip.setVisibility(View.VISIBLE);
+        ui.post(recTicker);
+        refreshButtons();
+    }
+
+    private MediaRecorder newRecorder(boolean audio) throws Exception {
+        MediaRecorder r = new MediaRecorder();
+        try {
+            if (audio) r.setAudioSource(MediaRecorder.AudioSource.CAMCORDER);
+            r.setVideoSource(MediaRecorder.VideoSource.SURFACE);
+            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            r.setOutputFile(recFile.getAbsolutePath());
+            r.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
+            r.setVideoSize(encW, encH);
+            r.setVideoFrameRate(30);
+            r.setVideoEncodingBitRate(encW * encH > 1_000_000 ? 12_000_000 : 6_000_000);
+            if (audio) {
+                r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+                r.setAudioSamplingRate(44100);
+                r.setAudioEncodingBitRate(128000);
+                r.setAudioChannels(1);
+            }
+            if (hasLocation() && Live.data.hasFix) r.setLocation((float) Live.data.lat, (float) Live.data.lon);
+            r.prepare();
+            return r;
+        } catch (Exception e) {
+            r.release();
+            throw e;
+        }
+    }
+
+    private void stopRecording() {
+        if (!recording) return;
+        recording = false;
+        ui.removeCallbacks(recTicker);
+        recChip.setVisibility(View.GONE);
+        if (pipeline != null) pipeline.clearEncoder();
+        boolean ok = true;
+        try {
+            recorder.stop();
+        } catch (RuntimeException e) {
+            ok = false;   // stopped before any frame was written
+        }
+        recorder.release();
+        recorder = null;
+        refreshButtons();
+        final File f = recFile;
+        if (!ok) {
+            f.delete();
+            Toast.makeText(this, "Video too short", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final StampData d = recData;
+        final long start = recStart;
+        Toast.makeText(this, "Saving video…", Toast.LENGTH_SHORT).show();
+        worker.execute(new Runnable() {
+            @Override public void run() {
+                try {
+                    final Uri uri = PhotoSaver.saveVideo(CameraActivity.this, f, d, start);
+                    final Bitmap thumb = GalleryActivity.loadThumb(CameraActivity.this, uri, 200);
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            lastPhoto = uri;
+                            if (thumb != null) galleryThumb.setImageBitmap(thumb);
+                            if (isFinishing()) return;
+                            new android.app.AlertDialog.Builder(CameraActivity.this)
+                                    .setTitle("Video saved")
+                                    .setMessage("Saved to Movies/" + PhotoSaver.FOLDER + " with the GPS stamp.")
+                                    .setPositiveButton("Share", new android.content.DialogInterface.OnClickListener() {
+                                        @Override public void onClick(android.content.DialogInterface di, int w) {
+                                            ViewerActivity.share(CameraActivity.this, uri);
+                                        }
+                                    })
+                                    .setNeutralButton("Play", new android.content.DialogInterface.OnClickListener() {
+                                        @Override public void onClick(android.content.DialogInterface di, int w) {
+                                            startActivity(new Intent(CameraActivity.this, ViewerActivity.class).setData(uri));
+                                        }
+                                    })
+                                    .setNegativeButton("OK", null)
+                                    .show();
+                        }
+                    });
+                } catch (final Exception e) {
+                    ui.post(new Runnable() {
+                        @Override public void run() {
+                            Toast.makeText(CameraActivity.this, "Video save failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    /** Renders the stamp at encoder size (time updates every second) and hands it to the GL pipeline. */
+    private void pushVideoOverlay() {
+        if (pipeline == null || encW == 0) return;
+        StampData d;
+        synchronized (Live.data) {
+            d = Live.data.copy();
+        }
+        d.time = System.currentTimeMillis();
+        Bitmap b = Bitmap.createBitmap(encW, encH, Bitmap.Config.ARGB_8888);
+        StampRenderer.draw(new Canvas(b), encW, encH, d, prefs, Live.map);
+        pipeline.setOverlay(b);
     }
 
     private void loadLastThumb() {
@@ -678,8 +945,8 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
         });
     }
 
-    /** Round shutter button. */
-    private static final class ShutterView extends View {
+    /** Round shutter: white for Photo, yellow for Share Photo, red for Video, red square while recording. */
+    private final class ShutterView extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         ShutterView(android.content.Context c) {
@@ -689,13 +956,32 @@ public class CameraActivity extends Activity implements SurfaceHolder.Callback, 
 
         @Override protected void onDraw(Canvas c) {
             float cx = getWidth() / 2f, cy = getHeight() / 2f, r = Math.min(cx, cy) * 0.92f;
+            int mode = prefs.mode();
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(r * 0.1f);
             p.setColor(0xFFFFFFFF);
             c.drawCircle(cx, cy, r * 0.94f, p);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(isPressed() ? 0xFFFFC107 : 0xFFFFFFFF);
-            c.drawCircle(cx, cy, r * 0.76f, p);
+            int fill = mode == Prefs.MODE_VIDEO ? 0xFFE53935 : mode == Prefs.MODE_SHARE ? 0xFFFFC107 : 0xFFFFFFFF;
+            if (isPressed()) fill = (fill & 0x00FFFFFF) | 0xB0000000;
+            p.setColor(fill);
+            if (recording) {
+                float h = r * 0.38f;
+                c.drawRoundRect(new RectF(cx - h, cy - h, cx + h, cy + h), r * 0.1f, r * 0.1f, p);
+            } else {
+                c.drawCircle(cx, cy, r * 0.76f, p);
+            }
+            if (mode == Prefs.MODE_SHARE && !recording) {
+                // small share glyph
+                p.setColor(0xFF111111);
+                float k = r * 0.16f;
+                c.drawCircle(cx + k * 1.2f, cy - k * 1.1f, k * 0.5f, p);
+                c.drawCircle(cx + k * 1.2f, cy + k * 1.1f, k * 0.5f, p);
+                c.drawCircle(cx - k * 1.2f, cy, k * 0.5f, p);
+                p.setStrokeWidth(k * 0.35f);
+                c.drawLine(cx - k * 1.2f, cy, cx + k * 1.2f, cy - k * 1.1f, p);
+                c.drawLine(cx - k * 1.2f, cy, cx + k * 1.2f, cy + k * 1.1f, p);
+            }
         }
 
         @Override protected void drawableStateChanged() {

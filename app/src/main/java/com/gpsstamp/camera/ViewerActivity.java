@@ -30,6 +30,17 @@ public class ViewerActivity extends Activity {
         image = new ImageView(this);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         root.addView(image, new FrameLayout.LayoutParams(-1, -1));
+        final boolean video = GalleryActivity.isVideo(uri);
+        if (video) {
+            android.widget.VideoView vv = new android.widget.VideoView(this);
+            android.widget.MediaController mc = new android.widget.MediaController(this);
+            mc.setAnchorView(vv);
+            vv.setMediaController(mc);
+            vv.setVideoURI(uri);
+            root.addView(vv, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+            vv.start();
+            image.setVisibility(View.GONE);
+        }
 
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER);
@@ -44,9 +55,11 @@ public class ViewerActivity extends Activity {
         bar.addView(button("Close", new View.OnClickListener() {
             @Override public void onClick(View v) { finish(); }
         }));
-        root.addView(bar, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+        root.addView(bar, barLp);
         setContentView(root);
 
+        if (video) return;
         final Handler ui = new Handler(Looper.getMainLooper());
         new Thread(new Runnable() {
             @Override public void run() {
@@ -75,16 +88,22 @@ public class ViewerActivity extends Activity {
     }
 
     private void share() {
+        share(this, uri);
+    }
+
+    /** Opens the system share sheet (WhatsApp, Gmail, Drive, …) for a photo or video. */
+    static void share(Activity a, Uri uri) {
+        boolean video = GalleryActivity.isVideo(uri);
         Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("image/jpeg");
+        i.setType(video ? "video/mp4" : "image/jpeg");
         i.putExtra(Intent.EXTRA_STREAM, uri);
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(i, "Share photo"));
+        a.startActivity(Intent.createChooser(i, video ? "Share video" : "Share photo"));
     }
 
     private void confirmDelete() {
         new AlertDialog.Builder(this)
-                .setMessage("Delete this photo from your phone?")
+                .setMessage((GalleryActivity.isVideo(uri) ? "Delete this video" : "Delete this photo") + " from your phone?")
                 .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) {
                         try {
