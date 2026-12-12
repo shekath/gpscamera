@@ -4,8 +4,8 @@ _Last updated: 12 December 2026_
 
 GPS Stamp Camera ("the app") is a camera app that adds location, date, time and weather information to the photos and videos you take. This policy explains what data the app uses and where it goes.
 
-**Developer:** [YOUR NAME OR COMPANY]
-**Contact:** [YOUR SUPPORT EMAIL]
+**Developer:** SSAlabs
+**Contact:** contact@shekathali.com
 
 ## Summary
 
@@ -53,4 +53,4 @@ All network requests made by the app use encrypted HTTPS connections.
 If this policy changes, the new version will be posted at this address with a new "Last updated" date.
 
 ## Contact
-Questions about this policy: [YOUR SUPPORT EMAIL]
+Questions about this policy: contact@shekathali.com

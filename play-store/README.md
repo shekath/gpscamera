@@ -29,7 +29,7 @@ Everything needed for the Play Console is in this folder.
 
 Play requires a public privacy policy because the app uses the camera, location and microphone.
 
-1. In `privacy-policy.md` **and** `docs/privacy-policy.html`, replace `[YOUR NAME OR COMPANY]` and `[YOUR SUPPORT EMAIL]`.
+1. The policy names **SSAlabs** as the developer and **contact@shekathali.com** as the contact. Make sure that mailbox receives mail.
 2. Host it. The repository is public, so GitHub Pages is free: GitHub → repository **Settings → Pages → Build and deployment → Deploy from a branch**, branch `claude/youthful-davinci-i7aglg`, folder `/docs`, Save.
 3. After a minute it is live at `https://shekath.github.io/gpscamera/privacy-policy.html`. The app's Settings screen and first-run dialog already link to this address. If you host it elsewhere, change `privacy_url` in `app/src/main/res/values/strings.xml` and rebuild.
 
@@ -39,6 +39,8 @@ Play Console → **Create app**:
 - App name: `GPS Stamp Camera: Geotag Photo`
 - Default language: English (United States), or English (India)
 - App or game: **App**. Free or paid: **Free**
+- Developer name shown on Play: **SSAlabs** (set in Play Console → Settings → Developer account)
+- Contact email: **contact@shekathali.com**
 - Accept the declarations
 
 ## Step 4 – Store listing

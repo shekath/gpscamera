@@ -19,7 +19,7 @@
 
 ## Content rating questionnaire (IARC)
 
-- Email address: your developer contact email
+- Email address: contact@shekathali.com
 - Category: **All Other App Types** (if "Utility, Productivity, Communication, or Other" is offered, pick that)
 - Violence, sexuality, language, controlled substances, crude humour, fear: **No** to all
 - Gambling or simulated gambling: **No**
@@ -36,6 +36,6 @@ Expected result: **Everyone / PEGI 3 / USK 0 / IARC 3+**.
 |---|---|
 | App category | **Photography** |
 | Tags (up to 5) | Camera, Photography, Maps & navigation, Productivity, Tools (pick from the list Play shows) |
-| Contact email | Required, shown publicly. Use a support address you check |
+| Contact email | contact@shekathali.com (shown publicly on the store listing) |
 | Website | Optional, e.g. `https://shekath.github.io/gpscamera/` |
 | Phone | Optional |
