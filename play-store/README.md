@@ -1,6 +1,6 @@
 # Publishing GPS Stamp Camera on Google Play
 
-Everything needed for the Play Console is in this folder.
+Everything needed for the Play Console is in this folder. **New to Play Console?** Open `guide/index.html` in a browser: a click-by-click checklist with copy buttons.
 
 | What | File |
 |---|---|

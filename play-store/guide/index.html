@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publish GPS Stamp Camera</title>
+<meta name="claude:search" content="A step-by-step checklist for publishing the GPS Stamp Camera Android app on Google Play, written for a first-time Play Console user. Each step says where to click, what to enter, and has copy buttons for the store text and form answers. Ticks are remembered in the browser, with a progress bar and a timeline of the account, setup, closed test and production phases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1113);--ink:light-dark(#121418,#eceef1);--mut:light-dark(#5a636d,#9aa4ae);--line:light-dark(#e4e6ea,#262a30);--panel:light-dark(#f5f6f8,#171a1e);--amber:#ffc107;--deep:#16191d;--ok:light-dark(#1b7a3d,#5fd38d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:0 auto}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:6px}
+h3{font-size:19px;font-weight:600}
+a{color:inherit;text-decoration-color:var(--amber);text-decoration-thickness:2px;text-underline-offset:3px}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+
+/* hero */
+.hero{background:var(--deep);color:#f3f4f6}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.brand{display:flex;align-items:center;gap:12px;font:600 17px "Plus Jakarta Sans",sans-serif;margin-bottom:18px}
+.brand img{width:44px;height:44px}
+.lead{font-size:18px;color:#c9cfd6;margin:16px 0 0;max-width:36em}
+.lead b{color:#fff}
+.shot img{width:100%;border-radius:14px;display:block;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.prog{margin-top:26px}
+.prog .bar{height:12px;background:#2a2f35;border-radius:6px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .3s}
+.prog p{margin:8px 0 0;font-size:15px;color:#c9cfd6}
+@media(prefers-reduced-motion:reduce){.prog .bar i{transition:none}}
+
+/* timeline */
+.time{background:var(--amber);color:#16191d}
+.time h2{margin-bottom:16px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:14px;align-items:center}
+.row b{font-weight:600}
+.row .t{position:relative;height:34px;background:rgba(22,25,29,.12);border-radius:6px}
+.row .t span{position:absolute;top:0;bottom:0;background:#16191d;border-radius:6px;color:#ffc107;font:600 14px Inter,sans-serif;display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.row .t em{position:absolute;top:0;bottom:0;display:flex;align-items:center;font:600 14px Inter,sans-serif;font-style:normal;white-space:nowrap;color:#16191d}
+.time .note{margin:14px 0 0;font-size:15px}
+@media(max-width:620px){.row{grid-template-columns:1fr;gap:4px}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:1260px;margin:0 auto}
+nav a{flex:none;text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--amber)}
+@media(max-width:900px){nav{position:static}}
+
+/* phases + steps */
+.phase{border-bottom:1px solid var(--line)}
+.phase>.wrap>p{color:var(--mut);margin:0 0 22px;max-width:46em}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:20px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.chk{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;font:800 15px "Plus Jakarta Sans",sans-serif;color:var(--mut)}
+.chk:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.step.done .chk{background:var(--amber);border-color:var(--amber);color:#16191d}
+.step.done h3{text-decoration:line-through;text-decoration-color:var(--amber);text-decoration-thickness:2px}
+.where{display:inline-block;margin:6px 0 4px;font-size:14px;color:var(--mut)}
+.where b{color:var(--ink);font-weight:600}
+.step ol,.step ul{margin:8px 0 0;padding-left:1.2em}
+.step li{margin:5px 0}
+.warn{margin-top:12px;padding:12px 14px;border-left:4px solid var(--amber);background:var(--panel);border-radius:0 8px 8px 0;font-size:15px}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:14px}
+.copy{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.copy header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 12px;background:var(--panel);font-size:14px;color:var(--mut)}
+.copy pre{margin:0;padding:12px;font:14px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:240px;overflow:auto}
+button.cp{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+button.cp:focus-visible{outline:3px solid var(--amber)}
+button.cp.ok{background:var(--amber);border-color:var(--amber);color:#16191d}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.files div{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.files code{font-size:13px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="hero band">
+  <div class="wrap">
+    <div>
+      <div class="brand"><img src="logo.svg" alt="">GPS Stamp Camera · SSAlabs</div>
+      <h1>Publish GPS Stamp Camera on Google Play</h1>
+      <p class="lead">Plan on <b>3 to 4 weeks</b>, most of it waiting: new personal accounts must run a <b>14-day closed test with at least 12 testers</b> before going public. Your own work adds up to roughly 3 hours. Follow the steps in order and tick each one off.</p>
+      <div class="prog"><div class="bar"><i id="pbar"></i></div><p id="ptext">0 of 0 steps done</p></div>
+    </div>
+    <div class="shot"><img src="feature.png" alt="GPS Stamp Camera feature graphic: app logo and a photo with a map and address stamp"></div>
+  </div>
+</section>
+
+<section class="time band">
+  <div class="wrap">
+    <h2>Where the time goes</h2>
+    <div class="rows" id="timeline"></div>
+    <p class="note">Estimates. Google's review times vary, and identity checks sometimes ask for a second document.</p>
+  </div>
+</section>
+
+<nav><div class="scroll">
+  <a href="#ready">1 · Get ready</a><a href="#account">2 · Developer account</a><a href="#setup">3 · Set up the app</a>
+  <a href="#test">4 · Closed test</a><a href="#production">5 · Go live</a><a href="#problems">If Google rejects it</a>
+</div></nav>
+
+<!-- ============ PHASE 1 ============ -->
+<section class="phase band" id="ready"><div class="wrap">
+  <h2>1 · Get ready before opening Play Console</h2>
+  <p>Ten minutes. Everything you will upload is already in your GitHub repository <code>shekath/gpscamera</code>.</p>
+
+  <div class="step" data-id="files"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Gather the files you'll upload</h3>
+    <span class="where">Download from <b>github.com/shekath/gpscamera</b> → green <b>Code</b> button → <b>Download ZIP</b></span>
+    <div class="files">
+      <div><b>App bundle</b><br><code>apk/GPSStampCamera-v1.2.1.aab</code></div>
+      <div><b>App icon 512×512</b><br><code>play-store/graphics/icon-512.png</code></div>
+      <div><b>Feature graphic</b><br><code>play-store/graphics/feature-graphic-1024x500.png</code></div>
+      <div><b>8 phone screenshots</b><br><code>play-store/graphics/screenshot-01…08.png</code></div>
+      <div><b>Upload key + password</b><br><code>gpsstamp-upload-key.jks</code>, <code>KEY-INFO.txt</code> (sent to you in chat, not in GitHub)</div>
+    </div>
+    <div class="warn">Back up the upload key and its password now (a password manager plus a copy on a USB drive). Every future update must be signed with it.</div>
+  </div></div>
+
+  <div class="step" data-id="pages"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Put the privacy policy online</h3>
+    <span class="where"><b>github.com/shekath/gpscamera → Settings → Pages</b></span>
+    <ol>
+      <li>Under <b>Build and deployment → Source</b>, choose <b>Deploy from a branch</b>.</li>
+      <li>Branch <code>claude/youthful-davinci-i7aglg</code>, folder <code>/docs</code>, then <b>Save</b>.</li>
+      <li>Wait 1–2 minutes and open the link below. You should see the policy naming SSAlabs and contact@shekathali.com.</li>
+    </ol>
+    <div class="copy"><header>Privacy policy URL<button class="cp" data-copy="c-privacy">Copy</button></header><pre id="c-privacy">https://shekath.github.io/gpscamera/privacy-policy.html</pre></div>
+  </div></div>
+
+  <div class="step" data-id="pkg"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Check the app ID is free</h3>
+    <p>Open <a href="https://play.google.com/store/apps/details?id=com.gpsstamp.camera">play.google.com/store/apps/details?id=com.gpsstamp.camera</a>. A "We're sorry, the requested URL was not found" page means the ID is free. If an app appears there, stop and ask for the ID to be changed: it can never be changed after your first upload.</p>
+  </div></div>
+
+  <div class="step" data-id="mail"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Make sure contact@shekathali.com receives mail</h3>
+    <p>Send it a test email. Google sends policy notices there, and it is shown publicly on the store page.</p>
+  </div></div>
+</div></section>
+
+<!-- ============ PHASE 2 ============ -->
+<section class="phase band" id="account"><div class="wrap">
+  <h2>2 · Create your Google Play developer account</h2>
+  <p>30 minutes of your time, then 1–3 days for Google to verify you. Use a Google account you will keep for years.</p>
+
+  <div class="step" data-id="signup"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Sign up and pay the one-time US$25 fee</h3>
+    <span class="where">Go to <b>play.google.com/console/signup</b></span>
+    <ol>
+      <li>Choose the account type:
+        <ul>
+          <li><b>Yourself (Personal)</b>: choose this unless SSAlabs is a registered company.</li>
+          <li><b>An organisation</b>: only if SSAlabs is registered and has a D-U-N-S number (free from Dun &amp; Bradstreet, can take weeks). Organisation accounts skip the 12-tester rule.</li>
+        </ul></li>
+      <li><b>Developer name</b> (shown on the store): <code>SSAlabs</code></li>
+      <li>Contact email: <code>contact@shekathali.com</code>. Add your phone number too.</li>
+      <li>Answer the short questions about your experience and the apps you plan to publish (one free app, no ads).</li>
+      <li>Accept the Developer Distribution Agreement and pay US$25 by card.</li>
+    </ol>
+  </div></div>
+
+  <div class="step" data-id="verify"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Verify your identity, email, phone and Android device</h3>
+    <span class="where">Play Console → <b>Home</b> shows the verification tasks</span>
+    <ol>
+      <li><b>Identity</b>: upload a government photo ID (passport, Aadhaar, driving licence). The legal name and address must match your payments profile.</li>
+      <li><b>Email and phone</b>: enter the codes Google sends.</li>
+      <li><b>Android device</b>: install the <b>Google Play Console</b> app from the Play Store on your Android phone and sign in with the same Google account.</li>
+    </ol>
+    <div class="warn">You can keep going with the steps below while verification is pending, but you cannot publish a release until it is approved.</div>
+  </div></div>
+</div></section>
+
+<!-- ============ PHASE 3 ============ -->
+<section class="phase band" id="setup"><div class="wrap">
+  <h2>3 · Create the app and fill in its details</h2>
+  <p>About 90 minutes. Play Console's <b>Dashboard</b> shows a "Set up your app" list. These steps complete every item on it. Answers are copied from the documents in <code>play-store/</code>.</p>
+
+  <div class="step" data-id="create"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Create the app</h3>
+    <span class="where">Play Console → <b>Home → Create app</b></span>
+    <div class="scroll"><table class="stack"><thead><tr><th>Field</th><th>Enter</th></tr></thead><tbody>
+      <tr><td>App name</td><td><code>GPS Stamp Camera: Geotag Photo</code></td></tr>
+      <tr><td>Default language</td><td>English (United States) – en-US</td></tr>
+      <tr><td>App or game</td><td>App</td></tr>
+      <tr><td>Free or paid</td><td>Free (a free app can never be made paid later)</td></tr>
+      <tr><td>Declarations</td><td>Tick Developer Program Policies, Play App Signing terms and US export laws</td></tr>
+    </tbody></table></div>
+  </div></div>
+
+  <div class="step" data-id="listing"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Main store listing: text</h3>
+    <span class="where"><b>Grow users → Store presence → Main store listing</b></span>
+    <div class="copy"><header>App name (30 characters)<button class="cp" data-copy="c-title">Copy</button></header><pre id="c-title">GPS Stamp Camera: Geotag Photo</pre></div>
+    <div class="copy"><header>Short description (80 characters)<button class="cp" data-copy="c-short">Copy</button></header><pre id="c-short">Add map, address, GPS coordinates, date, time &amp; weather to photos and videos.</pre></div>
+    <div class="copy"><header>Full description<button class="cp" data-copy="c-full">Copy</button></header><pre id="c-full">GPS Stamp Camera adds your location to every photo and video you take. Each picture gets a clear stamp with a map, the full street address, GPS coordinates, date and time, so anyone can see where and when it was captured.
+
+No account, no login and no ads. Open the app and start shooting.
+
+WHO IT IS FOR
+• Site engineers, contractors and supervisors recording daily progress
+• Surveyors, field staff and inspectors who need proof of visit
+• Real estate agents, delivery teams and service technicians
+• Farmers, solar and utility workers documenting assets
+• Travellers who want to remember exactly where a photo was taken
+
+WHAT YOU CAN ADD TO THE STAMP
+• Map of your location: standard, satellite, terrain or hybrid view, with adjustable zoom
+• Place name and full street address
+• Latitude and longitude in Decimal, Degrees-Minutes-Seconds, Degrees + decimal minutes or UTM
+• Date and time in six date formats, 12 or 24 hour, with time zone (GMT offset)
+• Current weather: temperature, conditions, humidity, wind and pressure
+• Compass heading, altitude and GPS accuracy
+• Your own title (for example a project or site name) and a note
+
+8 STAMP TEMPLATES
+Classic, Advanced, Minimal, Report, Coordinates, Badge, Ribbon and Field Log. Swipe left or right on the camera preview to switch between them. The stamp you see on the preview is exactly what gets saved.
+
+THREE CAMERA MODES
+• Photo: take geotagged photos with the stamp
+• Video: record videos with the location stamp built into the video, with sound. The clock on the stamp keeps running while you record
+• Share Photo: the share menu opens right after you take the picture, so you can send it straight away
+
+CUSTOMISE THE LOOK
+Move the stamp to the top or bottom, choose an accent colour, set the background opacity and text size, and switch each item on or off.
+
+CAMERA FEATURES
+Tap to focus, pinch to zoom, flash and torch, front and back camera, 3, 5 or 10 second timer, grid lines, and the volume button as a shutter.
+
+YOUR PHOTOS STAY ON YOUR PHONE
+Photos are saved to Pictures/GPS Stamp Camera and videos to Movies/GPS Stamp Camera, and they appear in your normal gallery. Photos also keep GPS location in their EXIF data. The built-in gallery lets you view, play, share and delete your photos and videos. You can optionally keep an un-stamped copy of each photo.
+
+PERMISSIONS
+• Camera: to take photos and videos
+• Location (only while the app is open): to show your coordinates, address, map and weather on the stamp
+• Microphone: to record sound in Video mode (optional)
+
+Map data © OpenStreetMap contributors. Weather data by Open-Meteo.com.</pre></div>
+  </div></div>
+
+  <div class="step" data-id="graphics"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Main store listing: graphics</h3>
+    <span class="where">Same page, scroll to <b>Graphics</b></span>
+    <ul>
+      <li><b>App icon</b>: <code>icon-512.png</code></li>
+      <li><b>Feature graphic</b>: <code>feature-graphic-1024x500.png</code></li>
+      <li><b>Phone screenshots</b>: all 8 files, in order 01 → 08 (drag to reorder if needed)</li>
+      <li>Tablet screenshots and video: leave empty</li>
+    </ul>
+    <p>Click <b>Save</b> at the bottom of the page.</p>
+  </div></div>
+
+  <div class="step" data-id="settings"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Store settings: category and contact</h3>
+    <span class="where"><b>Grow users → Store presence → Store settings</b></span>
+    <ul>
+      <li>App category: <b>Photography</b></li>
+      <li>Tags: pick up to 5 close matches, such as Camera and Photography</li>
+      <li>Email: <code>contact@shekathali.com</code>. Website (optional): <code>https://shekath.github.io/gpscamera/</code></li>
+    </ul>
+  </div></div>
+
+  <div class="step" data-id="content"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>App content: the quick declarations</h3>
+    <span class="where"><b>Policy and programs → App content</b> (each opens its own short form; click <b>Save</b> on each)</span>
+    <div class="scroll"><table class="stack"><thead><tr><th>Section</th><th>Answer</th></tr></thead><tbody>
+      <tr><td>Privacy policy</td><td>Paste the privacy policy URL from step 1</td></tr>
+      <tr><td>App access</td><td>All functionality is available without special access</td></tr>
+      <tr><td>Ads</td><td>No, my app does not contain ads</td></tr>
+      <tr><td>Target audience and content</td><td>Age groups: <b>18 and over</b> only. Next screens: "Appeals to children" No</td></tr>
+      <tr><td>News apps</td><td>No</td></tr>
+      <tr><td>Government apps</td><td>No</td></tr>
+      <tr><td>Financial features</td><td>My app doesn't provide any financial features</td></tr>
+      <tr><td>Health apps</td><td>My app does not have any health features</td></tr>
+      <tr><td>Advertising ID</td><td>No</td></tr>
+    </tbody></table></div>
+  </div></div>
+
+  <div class="step" data-id="rating"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Content rating questionnaire</h3>
+    <span class="where"><b>App content → Content rating → Start questionnaire</b></span>
+    <ol>
+      <li>Email: <code>contact@shekathali.com</code>. Category: <b>All Other App Types</b>.</li>
+      <li>Violence, sexuality, bad language, drugs, gambling, crude humour, fear: answer <b>No</b> to each.</li>
+      <li>Users interact or share content with each other in the app: <b>No</b> (sharing goes through Android's share menu).</li>
+      <li>Shares the user's current location with other users: <b>No</b>.</li>
+      <li>Digital purchases: <b>No</b>. Unrestricted web browsing: <b>No</b>.</li>
+      <li><b>Save → Next → Submit</b>. Expected rating: Everyone / PEGI 3 / IARC 3+.</li>
+    </ol>
+  </div></div>
+
+  <div class="step" data-id="safety"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Data safety form</h3>
+    <span class="where"><b>App content → Data safety → Start</b></span>
+    <ol>
+      <li><b>Data collection and security</b>: Does your app collect or share any required user data types? <b>Yes</b>. Is all collected data encrypted in transit? <b>Yes</b>. Account creation: <b>My app does not allow users to create an account</b>. Do you provide a way to request deletion? <b>No</b>.</li>
+      <li><b>Data types</b>: tick only <b>Location → Approximate location</b> and <b>Precise location</b>. Leave everything else unticked: photos, videos and audio stay on the phone.</li>
+      <li>For <b>each</b> of the two location types:
+        <ul>
+          <li>Collected: <b>Yes</b>. Shared: <b>No</b> (map, weather and address services only provide the feature).</li>
+          <li>Processed ephemerally: <b>No</b>.</li>
+          <li>Required or optional: <b>Users can choose whether this data is collected</b>.</li>
+          <li>Purpose: <b>App functionality</b> only.</li>
+        </ul></li>
+      <li>Check the preview and click <b>Submit</b>.</li>
+    </ol>
+  </div></div>
+</div></section>
+
+<!-- ============ PHASE 4 ============ -->
+<section class="phase band" id="test"><div class="wrap">
+  <h2>4 · Run the 14-day closed test</h2>
+  <p>Required for personal accounts created after November 2023. Testers install the real app from Google Play and keep it for 14 days in a row.</p>
+
+  <div class="step" data-id="testers"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Line up at least 12 testers (aim for 15)</h3>
+    <ul>
+      <li>Friends, family or colleagues with an Android phone and a Gmail address.</li>
+      <li>Ask more than 12: if anyone opts out, the 14-day count can fall short.</li>
+      <li>Ask them to open the app every few days, take a photo or video, and send you one line of feedback. You will describe this when you apply for production.</li>
+    </ul>
+  </div></div>
+
+  <div class="step" data-id="release"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Create the closed test and upload the app</h3>
+    <span class="where"><b>Test and release → Testing → Closed testing</b> → <b>Create track</b> (or use the ready-made "Closed testing – Alpha")</span>
+    <ol>
+      <li><b>Countries / regions</b> tab: add India (and any others your testers are in).</li>
+      <li><b>Testers</b> tab: <b>Create email list</b>, name it "GPS Stamp testers", paste the Gmail addresses (comma-separated), <b>Save</b>. Add a feedback email: contact@shekathali.com.</li>
+      <li><b>Create new release</b>. If asked about app signing, keep <b>Use Google-generated key</b> (your .jks file is only the upload key).</li>
+      <li><b>Upload</b> <code>GPSStampCamera-v1.2.1.aab</code>. Release name fills in as <code>4 (1.2.1)</code>.</li>
+      <li>Paste the release notes below, then <b>Next</b>.</li>
+      <li>Read any warnings. Yellow warnings are fine; red errors must be fixed. Then <b>Save and publish</b>. The first review usually takes 1–3 days.</li>
+    </ol>
+    <div class="copy"><header>Release notes<button class="cp" data-copy="c-notes">Copy</button></header><pre id="c-notes">&lt;en-US&gt;
+First release of GPS Stamp Camera:
+• Stamp photos and videos with map, address, coordinates, date, time and weather
+• 8 stamp templates
+• Photo, Video and Share Photo modes
+• Built-in gallery, no login, no ads
+&lt;/en-US&gt;</pre></div>
+  </div></div>
+
+  <div class="step" data-id="invite"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Send testers the opt-in link</h3>
+    <span class="where">Closed testing track → <b>Testers</b> tab → <b>Copy link</b> (appears once the release is approved)</span>
+    <ol>
+      <li>Send the link to every tester. They open it on their phone, tap <b>Become a tester</b>, then <b>Download it on Google Play</b>.</li>
+      <li>They must use the same Gmail address you added to the list.</li>
+      <li>Ask them to keep the app installed and stay opted in for the full 14 days.</li>
+    </ol>
+  </div></div>
+
+  <div class="step" data-id="wait"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Wait 14 days and test it yourself</h3>
+    <span class="where"><b>Dashboard</b> shows "Testers opted in" and the days completed</span>
+    <ul>
+      <li>Install it yourself from the test link, and try Photo, Video and Share Photo modes, the gallery and Settings.</li>
+      <li>Look at <b>Test and release → Pre-launch report</b>: Google runs the app on real devices and lists crashes and accessibility issues.</li>
+      <li>If you need a fix, the new build needs a higher version code. Uploading an update does not restart the 14 days.</li>
+    </ul>
+  </div></div>
+</div></section>
+
+<!-- ============ PHASE 5 ============ -->
+<section class="phase band" id="production"><div class="wrap">
+  <h2>5 · Go live on Google Play</h2>
+  <p>Once the Dashboard says you have met the testing requirement.</p>
+
+  <div class="step" data-id="apply"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Apply for production access</h3>
+    <span class="where"><b>Dashboard → Apply for production</b></span>
+    <p>You answer three short groups of questions about the test, the app and its audience. Write honest, specific answers, for example:</p>
+    <ul>
+      <li><b>How did you recruit testers?</b> "Friends and colleagues who take site and field photos for work."</li>
+      <li><b>Feedback and changes?</b> Name 1–2 things testers said and what you changed or confirmed.</li>
+      <li><b>Who is the app for?</b> "Engineers, surveyors and field staff who need location-stamped photo and video proof, plus travellers."</li>
+      <li><b>Is it ready?</b> Say how you tested it: devices, Android versions, the main features.</li>
+    </ul>
+    <p>Google replies by email, usually within 7 days.</p>
+  </div></div>
+
+  <div class="step" data-id="prod"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>Publish the production release</h3>
+    <span class="where"><b>Test and release → Production</b></span>
+    <ol>
+      <li><b>Countries / regions</b> tab → <b>Add countries / regions</b>: India, or select all.</li>
+      <li><b>Create new release → Add from library</b> → choose the build you tested (version 4). There's no need to upload it again.</li>
+      <li>Paste the release notes, <b>Next</b>, then <b>Save and publish</b> (or <b>Send for review</b>).</li>
+      <li>Review usually takes a few days. You'll get an email, and the app appears on the store within a few hours of approval.</li>
+    </ol>
+  </div></div>
+
+  <div class="step" data-id="after"><button class="chk" aria-label="Mark step done"></button><div>
+    <h3>After launch</h3>
+    <ul>
+      <li>Store link to share: <code>https://play.google.com/store/apps/details?id=com.gpsstamp.camera</code></li>
+      <li>Reply to reviews in <b>Grow users → Ratings and reviews</b>.</li>
+      <li>Watch <b>Monitor and improve → Android vitals</b> for crashes.</li>
+      <li>For each update, raise the version code and sign with the same upload key. <code>play-store/README.md</code> in the repo has the build command.</li>
+      <li>Once a year Google raises the required Android target. Console emails warn you months ahead.</li>
+    </ul>
+  </div></div>
+</div></section>
+
+<!-- ============ PROBLEMS ============ -->
+<section class="phase band" id="problems"><div class="wrap">
+  <h2>If Google rejects something</h2>
+  <p>Rejections come by email and in <b>Policy and programs → Policy status</b>, with the exact reason. Fix it, then resubmit from the same page. Common ones for an app like this:</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Message mentions</th><th>What to do</th></tr></thead><tbody>
+    <tr><td>Privacy policy link broken or missing</td><td>Check the URL opens in a private browser window and names the app, SSAlabs and the contact email.</td></tr>
+    <tr><td>Data safety does not match the app</td><td>Re-check the form against step "Data safety form". Location must be declared because the map and weather need it.</td></tr>
+    <tr><td>Metadata or store listing</td><td>Remove any word Google quotes (for example a brand name or "best"). The text here avoids these already.</td></tr>
+    <tr><td>Location permission or prominent disclosure</td><td>The app shows a disclosure screen before asking. Mention it in your reply and include a screenshot of it.</td></tr>
+    <tr><td>Not enough testers or engagement</td><td>Recruit more testers, keep them opted in, collect feedback, then apply again after another 14 days.</td></tr>
+    <tr><td>Identity or payments profile</td><td>Make sure the name on your ID matches your payments profile exactly, then upload a clearer document.</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Your ticks are saved only in this browser. Store text, graphics and policy answers come from <code>play-store/</code> in <code>shekath/gpscamera</code>, app version 1.2.1 (version code 4). Play Console menus are named as of December 2026; Google sometimes moves things, so use the search box at the top of Play Console if a menu name differs.
+</div></footer>
+
+<script>
+{
+  const phases = [
+    ["Developer account + verification", 0, 3, "1–3 days"],
+    ["Set up the app (your work)", 1, 2, "~2 hours"],
+    ["First review of the test release", 2, 5, "1–3 days"],
+    ["Closed test with 12+ testers", 5, 19, "14 days"],
+    ["Production access + review", 19, 27, "up to ~7 days"],
+  ];
+  const total = 28;
+  document.getElementById("timeline").innerHTML = phases.map(([n, a, b, l]) =>
+    {
+      const L = a / total * 100, W = Math.max((b - a) / total * 100, 3), inside = W >= 25;
+      return `<div class="row"><b>${n}</b><div class="t"><span style="left:${L}%;width:${W}%">${inside ? l : ""}</span>` +
+        (inside ? "" : `<em style="left:calc(${L + W}% + 8px)">${l}</em>`) + `</div></div>`;
+    }).join("");
+
+  const KEY = "gpsstamp-play-guide-v1";
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { done = {}; }
+  const steps = [...document.querySelectorAll(".step")];
+  steps.forEach((s, i) => { s.querySelector(".chk").textContent = i + 1; });
+  const paint = () => {
+    let n = 0;
+    steps.forEach((s) => {
+      const on = !!done[s.dataset.id];
+      s.classList.toggle("done", on);
+      const b = s.querySelector(".chk");
+      b.setAttribute("aria-pressed", on);
+      if (on) n++;
+    });
+    document.getElementById("pbar").style.width = (n / steps.length * 100) + "%";
+    document.getElementById("ptext").textContent = `${n} of ${steps.length} steps done`;
+  };
+  steps.forEach((s) => s.querySelector(".chk").addEventListener("click", () => {
+    done[s.dataset.id] = !done[s.dataset.id];
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    paint();
+  }));
+  paint();
+
+  document.querySelectorAll("button.cp").forEach((b) => b.addEventListener("click", async () => {
+    const t = document.getElementById(b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; b.classList.add("ok"); }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Selected – press Ctrl+C";
+    }
+    setTimeout(() => { b.textContent = "Copy"; b.classList.remove("ok"); }, 1800);
+  }));
+}
+</script>
+</body>
+</html>
