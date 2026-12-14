@@ -1,7 +1,7 @@
 # Data safety form – answers for GPS Stamp Camera
 
 Play Console → **Policy and programs → App content → Data safety**. These answers match what the code does in
-version 1.2.1. Re-check them if you add features (analytics, ads, accounts, cloud backup…).
+version 1.2.2. Re-check them if you add features (analytics, ads, accounts, cloud backup…).
 
 ## Overview
 

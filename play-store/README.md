@@ -4,7 +4,7 @@ Everything needed for the Play Console is in this folder. **New to Play Console?
 
 | What | File |
 |---|---|
-| App bundle to upload | `../apk/GPSStampCamera-v1.2.1.aab` (signed with your upload key, version 1.2.1 / code 4, target API 36) |
+| App bundle to upload | `../apk/GPSStampCamera-v1.2.2.aab` (signed with your upload key, version 1.2.2 / code 5, target API 36) |
 | App title (30 chars) | `listing/en-US/title.txt` |
 | Short description (80 chars) | `listing/en-US/short-description.txt` |
 | Full description (4000 chars) | `listing/en-US/full-description.txt` |
@@ -66,8 +66,8 @@ Tablet screenshots are optional. Leave them empty.
 1. **Test and release → Testing → Closed testing → Create track** (or use "Alpha").
 2. Add testers (an email list or a Google Group), save.
 3. **Create new release.** When asked about app signing, keep **"Use Google-generated key"** (Play App Signing). Your `.jks` is only the *upload* key.
-4. Upload `apk/GPSStampCamera-v1.2.1.aab`.
-5. Release name `1.2.1`. Paste the release notes from `listing/en-US/release-notes.txt`.
+4. Upload `apk/GPSStampCamera-v1.2.2.aab`.
+5. Release name `1.2.2`. Paste the release notes from `listing/en-US/release-notes.txt`.
 6. **Review release → Start rollout.** Share the opt-in link with your testers.
 7. After 14 days with 12+ testers: **Dashboard → Apply for production**, answer the short questionnaire, then promote the release to Production.
 

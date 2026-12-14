@@ -7,8 +7,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION_NAME="${VERSION_NAME:-1.2.1}"
-VERSION_CODE="${VERSION_CODE:-4}"
+VERSION_NAME="${VERSION_NAME:-1.2.2}"
+VERSION_CODE="${VERSION_CODE:-5}"
 PKG="com.gpsstamp.camera"
 ANDROID_JAR="${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
 KEYSTORE="${KEYSTORE:-$HOME/.android/gpsstamp-release.jks}"
@@ -24,7 +24,7 @@ aapt2 compile --dir app/src/main/res -o "$OUT/res.zip"
 sed "s|<manifest |<manifest package=\"$PKG\" |" app/src/main/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
 aapt2 link -o "$OUT/unsigned.apk" -I "$ANDROID_JAR" \
   --manifest "$OUT/AndroidManifest.xml" \
-  --min-sdk-version 23 --target-sdk-version 36 \
+  --min-sdk-version 24 --target-sdk-version 36 \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
   --java "$OUT/gen" "$OUT/res.zip"
 
@@ -34,7 +34,7 @@ javac -nowarn -Xlint:none --release 8 -encoding UTF-8 -classpath "$ANDROID_JAR" 
 [ -f "$OUT/classes/com/gpsstamp/camera/CameraActivity.class" ] || { echo "javac failed"; exit 1; }
 
 echo "==> Dex"
-"$DX" --dex --min-sdk-version=23 --output="$OUT/classes.dex" "$OUT/classes"
+"$DX" --dex --min-sdk-version=24 --output="$OUT/classes.dex" "$OUT/classes"
 (cd "$OUT" && zip -q -j unsigned.apk classes.dex)
 
 echo "==> Align + sign"
@@ -61,7 +61,7 @@ if [ -n "${UPLOAD_KEYSTORE:-}" ]; then
   B="$OUT/bundle"; rm -rf "$B"; mkdir -p "$B/proto" "$B/base/manifest" "$B/base/dex"
   aapt2 link --proto-format -o "$OUT/proto.zip" -I "$ANDROID_JAR" \
     --manifest "$OUT/AndroidManifest.xml" \
-    --min-sdk-version 23 --target-sdk-version 36 \
+    --min-sdk-version 24 --target-sdk-version 36 \
     --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
     "$OUT/res.zip"
   (cd "$B/proto" && unzip -q ../../proto.zip)
