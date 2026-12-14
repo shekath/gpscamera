@@ -37,6 +37,7 @@ Play requires a public privacy policy because the app uses the camera, location 
 
 Play Console → **Create app**:
 - App name: `GPS Stamp Camera: Geotag Photo`
+- Package name: `com.gpsstamp.camera` (click **Check availability**; must match the bundle)
 - Default language: English (United States), or English (India)
 - App or game: **App**. Free or paid: **Free**
 - Developer name shown on Play: **SSAlabs** (set in Play Console → Settings → Developer account)
